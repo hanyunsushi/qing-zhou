@@ -19,7 +19,13 @@
     </div>
 
     <div class="sub-summary" aria-label="订阅状态摘要">
-      <div class="sub-stat"><span>生效套餐</span><b>{{ activePlanCount }}</b><small>排队 {{ queuedPlanCount }} 份</small></div>
+      <!-- 展示卡片 / 数字展示：本期额度与已用量来自控制台的流量摘要。 -->
+      <div class="sub-stat">
+        <span>本期流量额度</span>
+        <b>{{ traffic ? fmtTotal(traffic.total) : '—' }}</b>
+        <small v-if="traffic">本期已用 {{ fmtBytes(traffic.used) }}</small>
+        <small>生效 {{ activePlanCount }} 份 · 排队 {{ queuedPlanCount }} 份</small>
+      </div>
       <div class="sub-stat"><span>可用节点</span><b>{{ enabledNodeCount }} / {{ nodes.length }}</b><small>禁用 {{ disabledNodeCount }} 个</small></div>
       <div class="sub-stat"><span>代理入口</span><b>{{ proxies.length }}</b><small>HTTP / SOCKS5 / HTTPS</small></div>
       <div class="sub-stat"><span>每日 Edge 请求</span><b>{{ edgeRequests.unlimited ? '不限' : edgeRequests.remaining.toLocaleString() + ' 次' }}</b><small>今日已用 {{ edgeRequests.used.toLocaleString() }} 次</small></div>
@@ -132,7 +138,7 @@
                 <n-checkbox v-if="line.autoRenewPlanID" size="small"
                             :checked="line.autoRenew" :disabled="renewSaving === line.autoRenewPlanID"
                             @update:checked="enabled => updateAutoRenew(line, enabled)">自动续订</n-checkbox>
-                <span class="pl-sub">{{ line.all.length }} 段 · 累计已用 {{ fmtBytes(line.totalUsed) }}</span>
+                <span class="pl-sub">{{ line.all.length }} 段</span>
               </div>
             </div>
             <!-- 展开键在时间线上方：历史段按时间序插在最前，键放下面的话，点开
@@ -445,6 +451,7 @@ const routingProfileNote = computed(() => routingProfile.value === 'cn_direct'
   : 'AI 和所有公网流量都走代理，仅局域网保持直连。')
 // 我的套餐：后端按套餐独立计量（可能多份并存、含排队份），全部列出，不合并
 const plans = ref<any[]>([])
+const traffic = ref<{ total: number; used: number } | null>(null)
 const edgeRequests = ref({ used: 0, total: 0, remaining: 0, unlimited: false })
 const activePlanCount = computed(() => plans.value.filter(p => p.status === 'active').length)
 const queuedPlanCount = computed(() => plans.value.filter(p => p.status === 'queued').length)
@@ -472,7 +479,6 @@ type PlanLine = {
   segs: any[]      // 当前显示的段（默认不含已结束的）
   hidden: number   // 被收起的历史段数
   finished: boolean
-  totalUsed: number
   autoRenew: boolean
   autoRenewPlanID: number
 }
@@ -514,7 +520,6 @@ const planLines = computed<PlanLine[]>(() => {
     out.push({
       key, name: all[0].name || '套餐 #' + all[0].id, all, segs,
       hidden: all.length - segs.length, finished,
-      totalUsed: all.reduce((n, p) => n + (p.used || 0), 0),
       autoRenew: renewable?.auto_renew !== false,
       autoRenewPlanID: renewable?.id || 0,
     })
@@ -898,6 +903,7 @@ onMounted(async () => {
   try { sub.value = await apiGet('/api/user/subscription') || {} } catch (e: any) { message.error('订阅信息加载失败：' + (e?.message || '请稍后重试')) }
   try {
     const data = await apiGet('/api/user/dashboard')
+    traffic.value = data?.traffic ?? null
     edgeRequests.value = data?.edge_requests || edgeRequests.value
     plans.value = data?.plans || await apiList('/api/user/plans')
   } catch { try { plans.value = await apiList('/api/user/plans') } catch {} }
@@ -933,6 +939,7 @@ onMounted(async () => {
   opacity: 1;
 }
 .sub-stat span, .sub-stat small { display: block; color: var(--text-3); font-size: 11px; }
+/* 数字展示：额度与计数共享摘要卡的等宽数字。 */
 .sub-stat b { display: block; margin: 3px 0 2px; color: var(--text); font-size: 18px; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .sub-action-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
 .sub-action-row.safety { padding-top: 10px; border-top: 1px solid var(--border); }

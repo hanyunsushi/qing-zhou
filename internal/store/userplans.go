@@ -232,12 +232,8 @@ func advanceUserQueues(tx txLike, userID, now int64) (bool, error) {
 		}
 		changed = true
 	}
-	// A promotion changes the user's effective expiry (the newly-active份 starts its
-	// countdown now). Recompute the legacy users.* aggregate so the dashboard's
-	// top-line expiry/"已过期" alert reflects the fresh plan instead of the retired
-	// head's now-past date. Enforcement reads buckets and is already correct; this
-	// only keeps the display mirror in sync when promotion happens outside a
-	// purchase/refund (i.e. the periodic ticker).
+	// Switch the account quota, usage and expiry to the new head in the same
+	// transaction as the promotion, including when the periodic ticker runs it.
 	if changed {
 		if _, _, _, _, err := recomputeUserAggregate(tx, userID, now); err != nil {
 			return changed, err
@@ -457,23 +453,19 @@ func subFromPool(tx txLike, userID int64, subBytes, now int64) error {
 	return err
 }
 
-// recomputeUserAggregate rebuilds the legacy users.* aggregate columns from the
-// authoritative buckets after a bucket change (e.g. a refund), so the dashboard
-// totals stay consistent with what enforcement actually sees. traffic_limit /
-// used_up / used_down are summed across positive, non-free buckets; expiry_at is
-// the latest positive plan-bucket expiry (0 with no finite plan entitlement).
-//
-// Free buckets are excluded from all three sums: they carry no paid limit, and
-// their separately metered usage must not inflate the user's finite paid-quota
-// totals or dashboard percentage.
+// accountQuotaBucket matches finite traffic on current plan heads and the
+// shared pool. Queued and retired periods do not belong in the account mirror.
+// A head retains its expiry and usage until replaced so clients can distinguish
+// an expired or exhausted line from an account with no plan.
+const accountQuotaBucket = `status='active' AND kind<>? AND traffic_limit>0`
+
+// recomputeUserAggregate rebuilds the account fields from the current buckets.
 func recomputeUserAggregate(tx txLike, userID, now int64) (limit, up, down, expiry int64, err error) {
 	err = tx.QueryRow(`SELECT
-		COALESCE(SUM(CASE WHEN kind=? OR traffic_limit<=0 THEN 0 ELSE traffic_limit END),0),
-		COALESCE(SUM(CASE WHEN kind=? OR traffic_limit<=0 THEN 0 ELSE used_up END),0),
-		COALESCE(SUM(CASE WHEN kind=? OR traffic_limit<=0 THEN 0 ELSE used_down END),0),
-		COALESCE(MAX(CASE WHEN kind='plan' AND traffic_limit>0 THEN expiry_at ELSE 0 END),0)
-		FROM user_plans WHERE user_id=?`,
-		KindFree, KindFree, KindFree, userID).Scan(&limit, &up, &down, &expiry)
+		COALESCE(SUM(traffic_limit),0), COALESCE(SUM(used_up),0), COALESCE(SUM(used_down),0),
+		COALESCE(MAX(CASE WHEN kind='plan' THEN expiry_at ELSE 0 END),0)
+		FROM user_plans WHERE user_id=? AND `+accountQuotaBucket,
+		userID, KindFree).Scan(&limit, &up, &down, &expiry)
 	if err != nil {
 		return
 	}
@@ -483,6 +475,7 @@ func recomputeUserAggregate(tx txLike, userID, now int64) (limit, up, down, expi
 }
 
 const finiteTrafficAggregateMigration = "finite-traffic-aggregate-v1"
+const currentTrafficAggregateMigration = "current-traffic-aggregate-v1"
 
 // migrateFiniteTrafficAggregates repairs accounts created while zero traffic was
 // treated as an uncapped grant. The buckets are authoritative: discard only the
@@ -531,6 +524,51 @@ func (s *Store) migrateFiniteTrafficAggregates() error {
 	}
 	if _, err := tx.Exec(`INSERT INTO schema_migrations(version, applied_at) VALUES(?,?)`, finiteTrafficAggregateMigration, now); err != nil {
 		return err
+	}
+	return tx.Commit()
+}
+
+// migrateCurrentTrafficAggregates repairs mirrors written when queued and
+// retired quota counted toward the account. Historical buckets are kept intact.
+func (s *Store) migrateCurrentTrafficAggregates() error {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	now := time.Now().Unix()
+	res, err := tx.Exec(`INSERT INTO schema_migrations(version, applied_at) VALUES(?,?)
+		ON CONFLICT(version) DO NOTHING`, currentTrafficAggregateMigration, now)
+	if err != nil {
+		return err
+	}
+	if n, err := res.RowsAffected(); err != nil {
+		return err
+	} else if n == 0 {
+		return tx.Commit()
+	}
+
+	rows, err := tx.Query(`SELECT DISTINCT user_id FROM user_plans
+		WHERE status IN ('queued', 'retired') AND kind<>? AND traffic_limit>0`, KindFree)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	var userIDs []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return err
+		}
+		userIDs = append(userIDs, id)
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	for _, id := range userIDs {
+		if _, _, _, _, err := recomputeUserAggregate(tx, id, now); err != nil {
+			return err
+		}
 	}
 	return tx.Commit()
 }
@@ -1214,14 +1252,14 @@ func (s *Store) AddBucketUsage(statName string, up, down int64) error {
 	// custom proxy_username. Both meter the same bucket. proxy_username can never
 	// equal a client_name (client_names are qz_-prefixed, proxy_usernames may not
 	// be) and is globally unique, so at most one row matches.
-	bucketID, userID, packageID, kind, err := s.resolveStatsIdentity(tx, statName, nil)
+	bucketID, userID, packageID, _, err := s.resolveStatsIdentity(tx, statName, nil)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil // unknown identity (e.g. a just-removed bucket) — ignore, rolls back
 	}
 	if err != nil {
 		return err
 	}
-	if err = applyBucketUsage(tx, bucketID, userID, packageID, kind, up, down, now); err != nil {
+	if err = applyBucketUsage(tx, bucketID, userID, packageID, up, down, now); err != nil {
 		return err
 	}
 	if err = tx.Commit(); err != nil {
@@ -1319,7 +1357,7 @@ func (s *Store) addUsageBatches(sources map[int64]map[string]UsageDelta, recordS
 			if name == "" || (d.Up == 0 && d.Down == 0) {
 				continue
 			}
-			bucketID, userID, packageID, kind, rerr := s.resolveStatsIdentity(tx, name, acctTargets)
+			bucketID, userID, packageID, _, rerr := s.resolveStatsIdentity(tx, name, acctTargets)
 			if errors.Is(rerr, sql.ErrNoRows) {
 				continue // unknown / just-removed identity — skip, not a failure
 			}
@@ -1333,7 +1371,7 @@ func (s *Store) addUsageBatches(sources map[int64]map[string]UsageDelta, recordS
 			if _, err := tx.Exec(`SAVEPOINT usg`); err != nil {
 				return applied, err // savepoint itself failing means the tx is unusable
 			}
-			werr := applyBucketUsage(tx, bucketID, userID, packageID, kind, d.Up, d.Down, now)
+			werr := applyBucketUsage(tx, bucketID, userID, packageID, d.Up, d.Down, now)
 			if werr == nil && recordServer {
 				_, werr = tx.Exec(`INSERT INTO server_user_traffic_samples (server_id,user_id,ts,up,down)
 					VALUES (?,?,?,?,?)`, serverID, userID, now, d.Up, d.Down)
@@ -1432,21 +1470,17 @@ func (s *Store) resolveStatsIdentity(tx txLike, statName string, acctTargets map
 // user aggregate + last_online, the per-user time-series sample, and the daily
 // per-bucket rollup. Caller owns the transaction (or savepoint) so these land
 // together or not at all.
-// The users.used_* mirror deliberately skips FREE buckets, matching
-// recomputeUserAggregate — those two are the only writers of that counter and
-// they have to agree. They did not: the recompute excluded free usage while this
-// per-poll path added it, so between entitlement events unmetered free-group
-// traffic quietly piled onto the user's paid counter, until the quota check
-// tripped and the subscription started answering with an empty node list.
-// last_online_at, the trend samples and the daily rollup still record free
-// traffic — it really happened, it just is not billable.
-func applyBucketUsage(tx txLike, bucketID, userID, packageID int64, kind string, up, down, now int64) error {
-	if _, err := tx.Exec(`UPDATE user_plans SET used_up=used_up+?, used_down=used_down+?, last_online_at=?, updated_at=? WHERE id=?`,
-		up, down, now, now, bucketID); err != nil {
+// Mirror only traffic from buckets included by recomputeUserAggregate.
+// last_online_at, time-series samples and daily rollups track all traffic.
+func applyBucketUsage(tx txLike, bucketID, userID, packageID, up, down, now int64) error {
+	var inAggregate bool
+	if err := tx.QueryRow(`UPDATE user_plans SET used_up=used_up+?, used_down=used_down+?, last_online_at=?, updated_at=?
+		WHERE id=? RETURNING (`+accountQuotaBucket+`)`,
+		up, down, now, now, bucketID, KindFree).Scan(&inAggregate); err != nil {
 		return err
 	}
 	mUp, mDown := up, down
-	if kind == KindFree {
+	if !inAggregate {
 		mUp, mDown = 0, 0
 	}
 	if _, err := tx.Exec(`UPDATE users SET used_up=used_up+?, used_down=used_down+?, last_online_at=?, updated_at=? WHERE id=?`,

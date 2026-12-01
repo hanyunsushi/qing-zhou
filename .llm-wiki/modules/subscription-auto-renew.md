@@ -1,6 +1,6 @@
 ---
 title: Subscription Auto Renewal
-updated: 2026-10-10
+updated: 2026-12-02
 source_commit: 834cd3e
 ---
 
@@ -38,5 +38,12 @@ See [User Plans API](../apis/user-plans.md) and the
 `StartQueueAdvance` runs every two minutes. Its sweep first advances manually queued plans, then calls `AutoRenewDuePlans` for active, expired, opted-in plan lines that have no queued successor. The resulting affected users are deduplicated before subscription-cache invalidation and sing-box rebuild.
 
 The store re-reads the package inside one SQLite transaction and charges the current price for the original `duration_days`. It writes a successful order, a `point_transactions` row with `type='auto_renew'`, a fresh queued bucket and then performs the normal queue advancement. The expired old bucket is retired and the new bucket starts immediately.
+
+Promotion also recalculates the account quota, uploaded bytes, downloaded bytes
+and expiry from the current plan heads and funded common pool in the same
+transaction. Queued and retired periods are excluded. The retired bucket
+keeps its original limit and usage for history. The one-time
+`current-traffic-aggregate-v1` migration recalculates the account totals for
+existing users with queued or retired finite buckets.
 
 No renewal is attempted when a manual queued segment already exists. Insufficient points, disabled/deleted packages, exhausted stock, removed duration options or revoked package-group access leave the toggle on and create no charge or order, so a later scheduler pass can retry after the condition changes.

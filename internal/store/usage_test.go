@@ -49,6 +49,9 @@ func TestAddUsageBatch(t *testing.T) {
 	if err := st.EnsurePoolBucket(b, "qz_dave", "uuid-b", "sec-b"); err != nil {
 		t.Fatal(err)
 	}
+	if _, err := st.db.Exec(`UPDATE user_plans SET traffic_limit=? WHERE kind='pool' AND user_id IN (?,?)`, giB, a, b); err != nil {
+		t.Fatal(err)
+	}
 
 	applied, err := st.AddUsageBatch(map[string]UsageDelta{
 		"qz_carol": {Up: 100, Down: 200},
@@ -106,6 +109,9 @@ func TestAddUsageBatchesPreservesServerSource(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := st.EnsurePoolBucket(dave, "qz_source_dave", "uuid-b", "sec-b"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.db.Exec(`UPDATE user_plans SET traffic_limit=? WHERE kind='pool' AND user_id IN (?,?)`, giB, carol, dave); err != nil {
 		t.Fatal(err)
 	}
 	applied, err := st.AddUsageBatchesByServer(map[int64]map[string]UsageDelta{

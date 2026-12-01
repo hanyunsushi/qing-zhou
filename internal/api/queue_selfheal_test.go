@@ -86,6 +86,14 @@ func TestQueueSelfHeal_ExpiredHeadPromotesOnRead(t *testing.T) {
 	if body := sw.Body.String(); strings.Contains(body, "套餐已到期") {
 		t.Fatal("subscription page still says 套餐已到期 after the queue advanced")
 	}
+
+	clash := httptest.NewRequest("GET", "/sub/tok-gina?format=clash", nil)
+	cw := httptest.NewRecorder()
+	a.handleSub(cw, clash.WithContext(context.WithValue(clash.Context(), chi.RouteCtxKey, rctx)))
+	want := "upload=0; download=0; total=" + itoa(100<<30) + "; expire=" + itoa(fresh.ExpiryAt)
+	if got := cw.Header().Get("Subscription-Userinfo"); cw.Code != http.StatusOK || got != want {
+		t.Fatalf("Clash subscription status=%d userinfo=%q, want 200 and %q", cw.Code, got, want)
+	}
 }
 
 // A subscription fetch alone (no panel visit) must repair the queue too — a

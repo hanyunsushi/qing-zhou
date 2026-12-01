@@ -1191,6 +1191,9 @@ func (s *Store) Migrate() error {
 	if err := s.migrateFiniteTrafficAggregates(); err != nil {
 		return err
 	}
+	if err := s.migrateCurrentTrafficAggregates(); err != nil {
+		return err
+	}
 	// Give every existing provisioned user a free bucket (idempotent). This is
 	// required, not cosmetic: the pool no longer covers the free group, so an
 	// account without a free bucket would lose free-node access entirely.

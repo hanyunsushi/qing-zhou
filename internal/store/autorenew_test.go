@@ -107,6 +107,62 @@ func TestAutoRenewDuePlanChargesCurrentPriceAndActivatesReplacement(t *testing.T
 	}
 }
 
+func TestAutoRenewReplacesAccountQuotaAcrossPeriods(t *testing.T) {
+	st := newRefundStore(t)
+	uid := mkUser(t, st, "auto-renew-quota")
+	const planQuota = 10 * 1024 * giB
+	pkg := mkPlan(t, st, "10T / 30 天", 100, 10*1024, 30)
+	buy(t, st, uid, pkg)
+
+	for period := 1; period <= 2; period++ {
+		if _, err := st.db.Exec(`UPDATE user_plans SET used_up=?, used_down=?
+			WHERE user_id=? AND kind='plan' AND status='active'`, giB, 2*giB, uid); err != nil {
+			t.Fatal(err)
+		}
+		expireActive(t, st, uid, time.Now().Unix()-1)
+		changed, err := st.AutoRenewDuePlans()
+		if err != nil || len(changed) != 1 || changed[0] != uid {
+			t.Fatalf("renewal %d: affected users=%v, err=%v", period, changed, err)
+		}
+		u, err := st.UserByID(uid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if u.TrafficLimit != planQuota || u.UsedUp != 0 || u.UsedDown != 0 || u.ExpiryAt <= time.Now().Unix() {
+			t.Errorf("renewal %d: quota=%d up=%d down=%d expiry=%d, want a fresh 10T period", period, u.TrafficLimit, u.UsedUp, u.UsedDown, u.ExpiryAt)
+		}
+	}
+
+	// Simulate the old aggregate on an existing database. Migration must repair
+	// the account fields and keep both retired buckets and their recorded usage.
+	if _, err := st.db.Exec(`UPDATE users SET traffic_limit=?, used_up=?, used_down=? WHERE id=?`,
+		3*planQuota, 2*giB, 4*giB, uid); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.db.Exec(`DELETE FROM schema_migrations WHERE version=?`, currentTrafficAggregateMigration); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if err := st.Migrate(); err != nil {
+			t.Fatal(err)
+		}
+		u, err := st.UserByID(uid)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if u.TrafficLimit != planQuota || u.UsedUp != 0 || u.UsedDown != 0 {
+			t.Fatalf("migrated quota=%d up=%d down=%d, want 10T and no carried usage", u.TrafficLimit, u.UsedUp, u.UsedDown)
+		}
+	}
+	if got := countRows(t, st, `SELECT COUNT(*) FROM user_plans WHERE user_id=? AND status='retired'
+		AND traffic_limit=? AND used_up=? AND used_down=?`, uid, planQuota, giB, 2*giB); got != 2 {
+		t.Fatalf("retired periods with original quota and usage = %d, want 2", got)
+	}
+	if got := countRows(t, st, `SELECT COUNT(*) FROM orders WHERE user_id=? AND status='success'`, uid); got != 3 {
+		t.Fatalf("successful orders = %d, want 3", got)
+	}
+}
+
 func TestAutoRenewDuePlanWaitsForFundsOrManualQueue(t *testing.T) {
 	t.Run("insufficient points", func(t *testing.T) {
 		st := newRefundStore(t)

@@ -65,22 +65,23 @@ func TestDashboardTraffic_EmptyPoolIsInert(t *testing.T) {
 	}
 }
 
-// Queued份 are paid for but not usable yet; advertising their quota in the
-// headline overstates what the user can spend today. An exhausted份 is the
-// opposite case — still owned, just drained — and must stay in so the bar can
-// read 100% instead of vanishing.
-func TestDashboardTraffic_ExcludesQueuedKeepsExhausted(t *testing.T) {
+// An exhausted head still reads as 100% until its successor takes over.
+func TestDashboardTraffic_ExcludesQueuedAndRetiredKeepsExhaustedHead(t *testing.T) {
 	future := time.Now().Unix() + 86400
 	buckets := []*store.Bucket{
 		{ID: 1, Kind: "plan", Status: "active", TrafficLimit: 10 << 30, UsedUp: 12 << 30, ExpiryAt: future},
 		{ID: 2, Kind: "plan", Status: "queued", TrafficLimit: 50 << 30, ExpiryAt: future},
 		{ID: 3, Kind: store.KindFree, TrafficLimit: 5 << 30, UsedUp: 5 << 30},
+		{ID: 4, Kind: "plan", Status: store.StatusRetired, TrafficLimit: 30 << 30, UsedUp: 30 << 30, ExpiryAt: future},
 	}
 
 	d := dashboardTraffic(buckets)
 
 	if d.Total != 10<<30 {
-		t.Errorf("Total = %d, want %d (queued + free excluded, exhausted kept)", d.Total, int64(10)<<30)
+		t.Errorf("Total = %d, want %d", d.Total, int64(10)<<30)
+	}
+	if d.Used != 12<<30 {
+		t.Errorf("Used = %d, want %d", d.Used, int64(12)<<30)
 	}
 	if d.Remaining != 0 {
 		t.Errorf("Remaining = %d, want 0 — an over-quota account must not go negative", d.Remaining)

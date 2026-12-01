@@ -72,11 +72,10 @@ func TestQueue_SamePackageQueues(t *testing.T) {
 	if got := planIdentities(t, st, uid, time.Now().Unix()); got != 1 {
 		t.Fatalf("rendered plan identities = %d, want 1 (no duplicate nodes)", got)
 	}
-	// The aggregate still reflects ALL purchased traffic (3×100G), even though only
-	// one份 is usable now.
+	// Only the current head counts. The two queued quotas start on promotion.
 	u, _ := st.UserByID(uid)
-	if u.TrafficLimit != 300*giB {
-		t.Fatalf("aggregate traffic_limit = %d, want %d (3×100G)", u.TrafficLimit, int64(300*giB))
+	if u.TrafficLimit != 100*giB {
+		t.Fatalf("aggregate traffic_limit = %d, want %d (current 100G)", u.TrafficLimit, int64(100*giB))
 	}
 }
 

@@ -1,6 +1,6 @@
 ---
 title: Subscription Delivery
-updated: 2026-10-22
+updated: 2026-12-02
 ---
 
 # Subscription Delivery
@@ -16,6 +16,20 @@ QingZhou renders the authenticated subscription according to the requested forma
 The Clash format uses the site name without a `.yaml` suffix. Sing-box, Surge, and Base64 keep their format-specific `.json`, `.conf`, and `.txt` suffixes. The ASCII `filename` fallback remains available for clients that do not implement RFC 5987; the UTF-8 `filename*` value is percent-encoded.
 
 The behavior is implemented in `internal/api/subinfo.go` and covered by `internal/api/subinfo_test.go`.
+
+## Traffic totals
+
+`internal/api/user.go::handleSub` writes the account aggregate to the
+`Subscription-Userinfo` header and the HTML subscription info page. With the
+`current-traffic-aggregate-v1` migration, the aggregate tracks the current
+plan heads and funded common pool across renewals. An expired or exhausted
+head retains its quota, usage and expiry until its replacement takes over.
+Node availability still follows each plan's eligibility. See the
+[renewal rules](../modules/subscription-auto-renew.md#scheduler-and-charging).
+
+The subscription management summary card reads `/api/user/dashboard.traffic`
+for the current quota and usage. It excludes expired, queued and retired
+periods. Each previous period's usage remains visible in the plan history.
 
 ## Node order
 

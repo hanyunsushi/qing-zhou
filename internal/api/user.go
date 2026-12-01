@@ -801,7 +801,7 @@ type dashTraffic struct {
 // dashboardTraffic rolls the buckets up into one headline figure.
 //
 // Excluded: the internal free bucket (unmetered metering identity), queued份
-// (paid but not yet usable) and expired份 (past their window, so handleSub
+// (paid but not yet usable), retired份, and expired份 (past their window, so handleSub
 // hands out nothing for them). All three would advertise traffic the user
 // cannot actually spend — an expired 100G plan showing as 剩余 100 GB directly
 // under a 「套餐已全部到期」 banner is the same lie the queued exclusion exists
@@ -813,7 +813,7 @@ func dashboardTraffic(buckets []*store.Bucket) dashTraffic {
 	var d dashTraffic
 	now := time.Now().Unix()
 	for _, b := range buckets {
-		if b.Kind == store.KindFree || (b.Kind == "plan" && b.Status == "queued") {
+		if b.Kind == store.KindFree || b.Status == store.StatusRetired || (b.Kind == "plan" && b.Status == "queued") {
 			continue
 		}
 		if !b.NotExpired(now) {
