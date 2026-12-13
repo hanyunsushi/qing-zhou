@@ -11,10 +11,10 @@
     <div class="page-head">
       <div><h2 class="page-title">套餐管理</h2><p class="page-sub">商品规格、时长阶梯、库存、权限与上下架状态</p></div>
       <div class="page-actions">
-        <!-- 高亮弧边按钮：统一实心Apple蓝、悬浮/聚焦/按下提亮；原风险文案、确认和请求状态由业务控制。 -->
+        <!-- 高亮弧边按钮：统一实心黑底、悬浮/聚焦/按下提亮；原风险文案、确认和请求状态由业务控制。 -->
         <n-button type="primary" class="highlight-arc-button" :loading="syncing" @click="forceSyncPackages">强制推送</n-button>
         <!-- 强调按钮：页面级主操作统一复用强调按钮合同。 -->
-        <n-button type="primary" class="action-button action-button--emphasis" @click="openForm()">创建套餐</n-button>
+        <n-button type="primary" class="action-button action-button--emphasis action-button--emphasis-black" @click="openForm()">创建套餐</n-button>
       </div>
     </div>
     <div class="resource-overview">
@@ -33,7 +33,7 @@
              @dragend="clearPackageDrag">
           <div class="lc-head">
             <span class="lc-title">{{ p.name || '—' }}</span>
-            <n-tag v-if="p.user_group_ids?.length" type="info" size="tiny" :bordered="false" :title="userGroupNames(p.user_group_ids)">
+            <n-tag v-if="p.user_group_ids?.length" type="info" size="tiny" :bordered="false" :data-qz-hint="userGroupNames(p.user_group_ids)">
               专属
             </n-tag>
             <n-tag :type="p.enabled !== false ? 'success' : 'default'" size="tiny" :bordered="false">{{ p.enabled !== false ? '上架' : '下架' }}</n-tag>
@@ -65,17 +65,17 @@
             <span v-for="(h, i) in p.highlights" :key="i" class="kv">✓ {{ h }}</span>
           </div>
           <div class="lc-foot" style="flex-wrap:wrap;">
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" class="default-arc-button" @click="openForm(p)">编辑</n-button>
-            <!-- 高亮弧边按钮：统一实心Apple蓝、悬浮/聚焦/按下提亮；原风险文案、确认和请求状态由业务控制。 -->
-            <n-button v-if="p.enabled !== false" size="tiny" type="primary" class="highlight-arc-button" @click="handleRetire(p)">下架</n-button>
-            <n-button v-else size="tiny" type="primary" class="highlight-arc-button" @click="handleEnable(p.id)">上架</n-button>
+            <!-- 纯文本按钮：上下架属于列表操作，悬浮时显示灰底。 -->
+            <n-button v-if="p.enabled !== false" size="tiny" class="action-button action-button--normal" @click="handleRetire(p)">下架</n-button>
+            <n-button v-else size="tiny" class="action-button action-button--normal" @click="handleEnable(p.id)">上架</n-button>
             <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
             <n-button size="tiny" quaternary class="delete-button" type="error" @click="handleDelete(p)">删除</n-button>
             <span class="spacer" />
             <!-- 普通按钮：拖动把手32px命中；方向键前后移动，触摸从把手直接拖动。 -->
             <button type="button" class="package-drag-handle" :disabled="reordering" :aria-label="`调整${p.name}顺序`"
-                    title="拖动排序，方向键调整顺序" @keydown="handlePackageSortKey(p.id, $event)"
+                    data-qz-hint="拖动排序，方向键调整顺序" @keydown="handlePackageSortKey(p.id, $event)"
                     @pointerdown="startPackageTouchDrag(p.id, $event)" @pointermove="movePackageTouchDrag"
                     @pointerup="finishPackageTouchDrag" @pointercancel="clearPackageDrag">
               <span class="package-drag-dots" :style="{ filter: `url(#${dragMergeId})` }" aria-hidden="true"><i v-for="dot in 6" :key="dot" /></span>
@@ -91,7 +91,7 @@
         <!-- 填写框 -->
         <n-form-item label="名称"><n-input v-model:value="form.name" /></n-form-item>
         <n-form-item label="类型">
-          <n-select v-model:value="form.type" :options="[{label:'流量包',value:'traffic'},{label:'订阅计划',value:'plan'}]" />
+          <MenuSelect v-model:value="form.type" :options="[{label:'流量包',value:'traffic'},{label:'订阅计划',value:'plan'}]" />
         </n-form-item>
         <n-form-item v-if="form.type==='plan'" label="续期组">
           <div style="width:100%;">
@@ -133,10 +133,10 @@
               <n-input-number v-model:value="o.edge_requests" :min="0" :show-button="false" placeholder="每日次数，0 = 不限" />
               <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
               <n-button type="error" size="tiny" quaternary class="delete-button" :disabled="form.options.length <= 1"
-                        title="删除该档" aria-label="删除该档" @click="removeOption(i)">✕</n-button>
+                        data-qz-hint="删除该档" aria-label="删除该档" @click="removeOption(i)">✕</n-button>
             </div>
             <div class="opt-actions">
-              <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+              <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
               <n-button size="tiny" dashed :disabled="form.options.length >= 8" @click="addOption()">+ 添加时长</n-button>
               <span class="opt-quick">快捷：</span>
               <n-button v-for="d in [7, 30, 90, 180, 365]" :key="d" size="tiny" quaternary
@@ -157,11 +157,11 @@
         </template>
         <n-form-item label="库存（-1不限）"><n-input-number v-model:value="form.stock" :min="-1" style="width:100%;" /></n-form-item>
         <n-form-item v-if="form.type==='plan'" label="节点分组">
-          <n-select v-model:value="form.group_ids" :options="groupOptions" multiple placeholder="买了这个套餐，能用哪些节点" />
+          <MenuSelect v-model:value="form.group_ids" :options="groupOptions" multiple placeholder="买了这个套餐，能用哪些节点" />
         </n-form-item>
         <n-form-item label="可购买用户组">
           <div style="width:100%;">
-            <n-select
+            <MenuSelect
               v-model:value="form.user_group_ids"
               :options="userGroupOptions"
               multiple
@@ -183,10 +183,11 @@
 </template>
 
 <script setup lang="ts">
+import MenuSelect from '@/components/MenuSelect.vue'
 import { ref, reactive, computed, onMounted, useId } from 'vue'
 import {
   NSpin, NButton, NModal, NForm, NFormItem, NInput, NInputNumber,
-  NSelect, NTag, NEmpty, NDynamicInput, useMessage, useDialog
+  NTag, NEmpty, NDynamicInput, useMessage, useDialog
 } from 'naive-ui'
 import { apiList, apiPost, apiPut, apiDelete } from '@/api'
 import { fmtTotal, yuan } from '@/utils/format'
@@ -441,11 +442,11 @@ onMounted(load)
 /* 展示卡片 / 普通按钮：沿用节点卡拖动反馈和同组32px把手，窄屏保留换行。 */
 .package-sort-card { cursor: grab; }
 .package-sort-card.dragging { opacity: .45; }
-.package-sort-card.drag-over { background: var(--accent-soft) !important; }
+.package-sort-card.drag-over { background: var(--card-hover) !important; }
 .package-sort-card .spacer { flex: 1; }
 .package-drag-handle { display:inline-grid; place-items:center; width:32px; height:32px; padding:0; border:0; border-radius:50%; background:transparent; color:var(--text-3); box-shadow:none; font:inherit; cursor:grab; touch-action:none; transition:background-color var(--button-hover-duration) ease,color var(--button-hover-duration) ease,box-shadow var(--button-hover-duration) ease; }
 .package-drag-handle:active { cursor:grabbing; background:var(--card-hover); }
-.package-drag-handle:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.package-drag-handle:focus-visible { outline:2px solid var(--control-ink); outline-offset:2px; }
 .package-drag-filter { position:absolute; width:0; height:0; overflow:hidden; pointer-events:none; }
 .package-drag-dots { position:relative; width:16px; height:16px; color:var(--text-3); pointer-events:none; }
 .package-drag-dots::after { content:''; position:absolute; left:calc(50% - 1.25px); top:calc(50% - 6.5px); width:2.5px; height:13px; border-radius:2px; background:currentColor; opacity:0; transform:scaleY(.2); transition:opacity var(--button-hover-duration) ease,transform var(--button-hover-duration) ease; }

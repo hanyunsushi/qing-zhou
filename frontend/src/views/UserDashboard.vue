@@ -14,8 +14,8 @@
           <template #icon><InterfaceIcon name="subscription" /></template>
           订阅管理
         </n-button>
-        <!-- 强调按钮：保留现有蓝色主按钮，仅采用紧凑几何。 -->
-        <n-button size="small" type="primary" class="action-button action-button--emphasis" @click="router.push('/shop')">
+        <!-- 强调按钮：黑底主动作沿用紧凑几何。 -->
+        <n-button size="small" type="primary" class="action-button action-button--emphasis action-button--emphasis-black" @click="router.push('/shop')">
           <template #icon><InterfaceIcon name="shop" /></template>
           去商城
         </n-button>
@@ -26,7 +26,7 @@
     <transition-group name="alert" tag="div">
       <n-alert v-for="a in alerts" :key="a.key" :type="a.type" :bordered="false" class="dash-alert">
         {{ a.text }}
-        <!-- 项目超链接：到期提示的下一步入口使用 Apple 蓝链接合同。 -->
+        <!-- 项目超链接：到期提示的下一步入口使用黑色链接合同。 -->
         <router-link v-if="a.to" class="project-link" :to="a.to">{{ a.action }}</router-link>
       </n-alert>
     </transition-group>
@@ -69,7 +69,7 @@
     <n-card v-if="notices.length" size="small" class="sec" style="margin-bottom:16px;">
       <template #header>
         <span class="sec-title">最新公告</span>
-        <!-- 项目超链接：公告列表入口使用 Apple 蓝链接合同。 -->
+        <!-- 项目超链接：公告列表入口使用黑色链接合同。 -->
         <router-link class="sec-link project-link" to="/notices">查看全部</router-link>
       </template>
       <n-list bordered size="small">
@@ -411,8 +411,8 @@ onUnmounted(() => {
 <style scoped>
 .page-title{font-size:24px;line-height:30px;font-weight:500;margin-bottom:4px}
 .page-sub{color:var(--text-2);margin-bottom:0}
-/* 项目超链接：用户控制台内的导航链接统一使用 Apple 蓝。 */
-a{color:var(--accent)}
+/* 项目超链接：用户控制台内的导航链接统一使用黑色。 */
+a{color:var(--control-ink)}
 .dash-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
 .dash-actions{display:flex;gap:8px;flex-shrink:0}
 .sec-title{font-weight:650;font-size:16px;line-height:20px;letter-spacing:0}
@@ -434,7 +434,7 @@ a{color:var(--accent)}
 .onboarding-strip{display:grid;grid-template-columns:minmax(220px,1.25fr) repeat(3,minmax(160px,1fr));gap:8px;margin:0 0 16px;padding:10px;border:0;background:var(--card);box-shadow:none}
 .onboarding-copy{display:flex;flex-direction:column;justify-content:center;padding:4px 8px}.onboarding-copy b{font-size:13px}.onboarding-copy span{margin-top:2px;color:var(--text-3);font-size:11.5px;line-height:1.5}
 /* 普通按钮 / 悬浮效果：300ms灰色高亮，文字、边界与位置保持不变。 */
-.onboarding-strip button{display:flex;align-items:center;gap:9px;padding:8px 9px;border:0;border-radius:var(--r);background:var(--card);color:var(--text-2);text-align:left;font:inherit;cursor:pointer;box-shadow:none;transition:background-color var(--button-hover-duration) ease}.onboarding-strip button:hover{background:var(--card-hover)}.onboarding-strip button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.onboarding-strip button{display:flex;align-items:center;gap:9px;padding:8px 9px;border:0;border-radius:var(--r);background:var(--card);color:var(--text-2);text-align:left;font:inherit;cursor:pointer;box-shadow:none;transition:background-color var(--button-hover-duration) ease}.onboarding-strip button:hover{background:var(--card-hover)}.onboarding-strip button:focus-visible{outline:2px solid var(--control-ink);outline-offset:2px}
 .onboarding-strip button i{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:var(--r);background:#e8ecef;color:#4f5b65;font-size:11px;font-style:normal;font-weight:700}.onboarding-strip button span{display:flex;min-width:0;flex-direction:column}.onboarding-strip button b{font-size:12px}.onboarding-strip button small{overflow:hidden;color:var(--text-3);font-size:10.5px;white-space:nowrap;text-overflow:ellipsis}
 
 /* KPI */

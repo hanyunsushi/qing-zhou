@@ -37,7 +37,7 @@ export function mdToHtml(src: string): string {
   src = src.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, u) =>
     safeUrl(u) ? hold('<img src="' + u + '" alt="' + alt + '">') : _
   )
-  // 项目超链接：Markdown 输出的可导航文本交给全局 Apple 蓝链接合同，协议过滤仍由本函数负责。
+  // 项目超链接：Markdown 输出的可导航文本交给全局 黑色链接合同，协议过滤仍由本函数负责。
   src = src.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) =>
     safeUrl(u) ? hold('<a href="' + u + '" target="_blank" rel="noopener noreferrer">' + t + '</a>') : t
   )

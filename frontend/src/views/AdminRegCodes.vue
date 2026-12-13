@@ -17,7 +17,7 @@
         <div style="flex:1;min-width:160px;"><div style="font-size:12px;color:var(--text-3);margin-bottom:4px;">备注</div><n-input v-model:value="genNote" placeholder="可选" /></div>
         <div style="flex:1;min-width:200px;">
           <div style="font-size:12px;color:var(--text-3);margin-bottom:4px;">加入用户组（可选）</div>
-          <n-select v-model:value="genGroupIDs" :options="userGroupOptions" multiple clearable placeholder="用此码注册即加入" />
+          <MenuSelect v-model:value="genGroupIDs" :options="userGroupOptions" multiple clearable placeholder="用此码注册即加入" />
         </div>
         <!-- 高亮弧边按钮：生成注册码是当前页面的主动作。 -->
         <n-button type="primary" class="highlight-arc-button" :loading="generating" @click="handleGenerate">生成</n-button>
@@ -28,7 +28,7 @@
       <div v-if="generatedCodes.length" style="margin-top:12px;padding:10px;background:var(--bg-soft);border-radius:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <span style="font-size:12px;font-weight:600;">已生成 {{ generatedCodes.length }} 个</span>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button size="tiny" @click="copyAll">复制全部</n-button>
         </div>
         <div style="font-family:var(--ff-mono);font-size:12px;word-break:break-all;color:var(--text-2);">{{ generatedCodes.join('\n') }}</div>
@@ -55,9 +55,9 @@
             <span v-for="(u, i) in r.uses" :key="i">{{ u.username || u.email || '#' + u.user_id }} · {{ fmtDateTime(u.used_at) }}</span>
           </div>
           <div class="lc-foot">
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" @click="copyCode(r.code)">复制</n-button>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" @click="toggleEnabled(r)">{{ r.enabled ? '禁用' : '启用' }}</n-button>
             <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
             <n-button size="tiny" quaternary class="delete-button" type="error" @click="handleDelete(r.id)">删除</n-button>
@@ -70,8 +70,9 @@
 </template>
 
 <script setup lang="ts">
+import MenuSelect from '@/components/MenuSelect.vue'
 import { ref, computed, onMounted } from 'vue'
-import { NCard, NInputNumber, NInput, NButton, NTag, NSpin, NSelect, NEmpty, useMessage } from 'naive-ui'
+import { NCard, NInputNumber, NInput, NButton, NTag, NSpin, NEmpty, useMessage } from 'naive-ui'
 import { apiList, apiPost, apiPut, apiDelete } from '@/api'
 import { fmtDateTime } from '@/utils/format'
 import { copyText } from '@/utils/clipboard'

@@ -13,7 +13,7 @@
     </div>
     <div class="gauge-meta">
       <span class="gauge-label">{{ label }}</span>
-      <span class="gauge-sub" :title="sub">{{ sub }}</span>
+      <span class="gauge-sub" :data-qz-hint="sub">{{ sub }}</span>
     </div>
   </div>
 </template>

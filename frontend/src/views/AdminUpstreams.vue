@@ -27,7 +27,7 @@
           @dragend="handleProviderDragEnd"
         >
         <n-card size="small" class="upstream-card">
-          <template #header><div class="provider-card-title"><img :src="ociLogo" alt="Oracle Cloud Infrastructure" class="provider-logo" /><span>Oracle Cloud Infrastructure</span><span class="provider-drag-hint" title="拖动调整供应商卡片顺序" aria-hidden="true">⋮⋮</span></div></template>
+          <template #header><div class="provider-card-title"><img :src="ociLogo" alt="Oracle Cloud Infrastructure" class="provider-logo" /><span>Oracle Cloud Infrastructure</span><span class="provider-drag-hint" data-qz-hint="拖动调整供应商卡片顺序" aria-hidden="true">⋮⋮</span></div></template>
           <template #header-extra><n-tag :type="tagType(ociView.configured)" size="small" :bordered="false">{{ ociView.configured ? '已配置' : '未配置' }}</n-tag></template>
           <div class="balance-panel" :class="usageClass(ociUsage)">
             <template v-if="ociUsage?.success">
@@ -66,7 +66,7 @@
           <div class="provider-actions">
             <!-- 高亮弧边按钮：供应商配置保存是当前卡片的主动作，悬浮时变亮。 -->
             <n-button type="primary" class="highlight-arc-button" :loading="saving.oci" @click="saveOCI">保存 OCI 配置</n-button>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button :disabled="!ociView.configured" :loading="refreshing.oci" @click="refreshUsage('oci')">查询余额</n-button>
             <!-- 删除按钮：红字透明底、悬浮浅灰；保留原确认、请求与禁用条件。 -->
             <n-button v-if="ociView.configured" size="tiny" quaternary class="delete-button" type="error" @click="removeProvider('oci')">清除</n-button>
@@ -85,7 +85,7 @@
           @dragend="handleProviderDragEnd"
         >
         <n-card size="small" class="upstream-card">
-          <template #header><div class="provider-card-title"><img :src="cloudflareLogo" alt="Cloudflare" class="provider-logo" /><span>Cloudflare</span><span class="provider-drag-hint" title="拖动调整供应商卡片顺序" aria-hidden="true">⋮⋮</span></div></template>
+          <template #header><div class="provider-card-title"><img :src="cloudflareLogo" alt="Cloudflare" class="provider-logo" /><span>Cloudflare</span><span class="provider-drag-hint" data-qz-hint="拖动调整供应商卡片顺序" aria-hidden="true">⋮⋮</span></div></template>
           <template #header-extra><n-tag :type="tagType(cfView.configured)" size="small" :bordered="false">{{ cfView.configured ? '已配置' : '未配置' }}</n-tag></template>
           <div class="balance-panel" :class="usageClass(cfUsage)">
             <template v-if="cfUsage?.success">
@@ -117,7 +117,7 @@
           <div class="provider-actions">
             <!-- 高亮弧边按钮：供应商配置保存是当前卡片的主动作，悬浮时变亮。 -->
             <n-button type="primary" class="highlight-arc-button" :loading="saving.cloudflare" @click="saveCloudflare">保存 Cloudflare 配置</n-button>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button :disabled="!cfView.configured" :loading="refreshing.cloudflare" @click="refreshUsage('cloudflare')">查询余额</n-button>
             <!-- 删除按钮：红字透明底、悬浮浅灰；保留原确认、请求与禁用条件。 -->
             <n-button v-if="cfView.configured" size="tiny" quaternary class="delete-button" type="error" @click="removeProvider('cloudflare')">清除</n-button>
@@ -350,7 +350,7 @@ onUnmounted(() => {
 .upstream-sort-item { min-width: 0; order: 0; cursor: grab; transition: opacity .2s ease, transform .2s ease; }
 .upstream-sort-item:active { cursor: grabbing; }
 .upstream-sort-item.dragging { opacity: .45; transform: scale(.99); }
-.upstream-sort-item.drag-over { border-radius: var(--r-sm); box-shadow: 0 0 0 2px var(--accent-soft); }
+.upstream-sort-item.drag-over { border-radius: var(--r-sm); box-shadow: 0 0 0 2px var(--card-hover); }
 .upstream-card { min-width: 0; }
 .provider-card-title { display: inline-flex; align-items: center; gap: 7px; min-width: 0; color: var(--text); font-size: 15px; font-weight: 650; line-height: 20px; }
 .provider-logo { width: 18px; height: 18px; flex: 0 0 18px; display: block; object-fit: contain; }

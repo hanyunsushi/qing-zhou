@@ -2,7 +2,7 @@
   <div>
     <div class="page-head">
       <div><h2 class="page-title">服务器管理</h2><p class="page-sub">远程机器、SSH 接管、探针与 sing-box 运行版本</p></div>
-      <div class="page-actions"><!-- 强调按钮：页面级主操作统一复用强调按钮合同。 --><n-button type="primary" class="action-button action-button--emphasis" @click="openForm()">添加服务器</n-button></div>
+      <div class="page-actions"><!-- 强调按钮：页面级主操作统一复用强调按钮合同。 --><n-button type="primary" class="action-button action-button--emphasis action-button--emphasis-black" @click="openForm()">添加服务器</n-button></div>
     </div>
     <div class="resource-overview">
       <div class="resource-metric"><b>{{ servers.length }}</b><span>全部远程服务器</span></div>
@@ -39,7 +39,7 @@
           </div>
           <div class="nv-side">
             <span v-if="n.checked_at" class="nv-time">{{ fmtDateTime(n.checked_at) }}</span>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" :disabled="!n.upgradable || n.upgrading" :loading="n.upgrading"
                       @click="confirmUpgrade(n)">
               {{ n.upgrading ? '安装中' : (n.version ? '重装' : '安装') }}
@@ -68,8 +68,8 @@
           <div class="lc-head">
             <span class="lc-title"><i class="order-no">{{ idx + 1 }}</i>{{ s.name || '—' }}</span>
             <span class="lc-order">
-              <n-button size="tiny" quaternary circle :disabled="idx === 0 || reordering" title="前移" @click="moveServer(idx, -1)">←</n-button>
-              <n-button size="tiny" quaternary circle :disabled="idx === servers.length - 1 || reordering" title="后移" @click="moveServer(idx, 1)">→</n-button>
+              <n-button size="tiny" quaternary circle :disabled="idx === 0 || reordering" data-qz-hint="前移" aria-label="前移" @click="moveServer(idx, -1)">←</n-button>
+              <n-button size="tiny" quaternary circle :disabled="idx === servers.length - 1 || reordering" data-qz-hint="后移" aria-label="后移" @click="moveServer(idx, 1)">→</n-button>
               <n-tag :type="s.enabled ? 'success' : 'default'" size="small" :bordered="false">{{ s.enabled ? '启用' : '禁用' }}</n-tag>
             </span>
           </div>
@@ -81,12 +81,12 @@
           <div class="lc-foot">
             <!-- 高亮弧边按钮：流量分析是卡片主操作，悬浮/聚焦提亮，点击保持悬浮色且不改变位置。 -->
             <n-button size="tiny" type="primary" class="highlight-arc-button" @click="openTrafficAnalysis(s)">流量分析</n-button>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" @click="handleRebuild(s.id)">重建</n-button>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <!-- 标准默认弧边按钮：服务器编辑与同组操作共用18px弧边几何。 -->
             <n-button size="tiny" class="default-arc-button" @click="openForm(s)">编辑</n-button>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" :loading="clearing === s.id" @click="handleClearHostKey(s)">清除密钥指纹</n-button>
             <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
             <n-button size="tiny" quaternary class="delete-button" type="error" @click="handleDelete(s.id)">删除</n-button>
@@ -123,7 +123,7 @@
             <n-input v-if="keyMode==='paste'" v-model:value="form.ssh_key" type="textarea" :rows="3"
                      placeholder="-----BEGIN ... PRIVATE KEY-----" style="margin-top:8px;" />
             <template v-else>
-              <n-select v-model:value="form.ssh_key_path" :options="keyOptions" clearable
+              <MenuSelect v-model:value="form.ssh_key_path" :options="keyOptions" clearable
                         :loading="keysLoading" placeholder="选择一个私钥文件" style="margin-top:8px;" />
               <div class="hint">
                 目录：<code>{{ keyDir || '未配置' }}</code>
@@ -145,7 +145,7 @@
       <n-space>
         <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
         <n-button type="primary" class="highlight-arc-button" :loading="saving" @click="handleSave">保存</n-button>
-        <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
         <n-button @click="handleTest" :loading="testing">测试连接</n-button>
       </n-space>
     </n-modal>
@@ -214,9 +214,10 @@
   </div>
 </template>
 <script setup lang="ts">
+import MenuSelect from '@/components/MenuSelect.vue'
 import { useConsoleActions } from '@/runtime/console-actions'
 import { ref, reactive, computed, onMounted, onUnmounted, nextTick, shallowRef, h } from 'vue'
-import { NSpin, NButton, NModal, NForm, NFormItem, NInput, NInputNumber, NSwitch, NSpace, NTag, NEmpty, NCard, NSelect, NRadioGroup, NRadioButton, NDrawer, NDrawerContent, NAlert, NProgress, useMessage, useDialog } from 'naive-ui'
+import { NSpin, NButton, NModal, NForm, NFormItem, NInput, NInputNumber, NSwitch, NSpace, NTag, NEmpty, NCard, NRadioGroup, NRadioButton, NDrawer, NDrawerContent, NAlert, NProgress, useMessage, useDialog } from 'naive-ui'
 import { apiList, apiPost, apiPut, apiDelete, apiGet } from '@/api'
 import { fmtBytes, fmtDateTime, pct } from '@/utils/format'
 import { chartColorForPercent } from '@/utils/status-colors'

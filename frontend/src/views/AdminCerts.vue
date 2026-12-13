@@ -12,16 +12,16 @@
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
         <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
         <n-button type="primary" class="highlight-arc-button" @click="openAcme">申请证书（Cloudflare DNS）</n-button>
-        <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
         <n-button @click="openPaste">粘贴证书</n-button>
-        <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
         <n-button @click="openSelf">生成自签证书</n-button>
         <span style="flex:1;"></span>
         <span style="font-size:12px;color:var(--text-3);">共 {{ certs.length }} 张 · 真实证书由面板本机签发/续期，可被任意节点的 TLS 配置引用</span>
       </div>
       <div style="margin-top:8px;font-size:12px;color:var(--text-3);">
         提示：ACME 申请需先在
-        <!-- 项目超链接：证书配置入口使用统一 Apple 蓝链接合同。 -->
+        <!-- 项目超链接：证书配置入口使用统一黑色链接合同。 -->
         <router-link to="/admin/settings" class="project-link">系统设置</router-link>
         填写 Cloudflare API Token；DNS 验证在面板本机完成，域名请在 Cloudflare 用<b>灰云（DNS only）</b>指向节点 IP 以保持直连速度。
       </div>
@@ -72,9 +72,9 @@
             最近核验未通过（仍在使用旧证书）：{{ c.verify_error }}
           </div>
           <div class="lc-foot">
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button v-if="c.source === 'acme'" size="tiny" :loading="renewingId === c.id" @click="renew(c)">立即续期</n-button>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" @click="exportCert(c)">查看 / 导出</n-button>
             <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
             <n-button size="tiny" quaternary class="delete-button" type="error" @click="del(c)">删除</n-button>
@@ -91,7 +91,7 @@
         <n-form-item label="名称"><n-input v-model:value="acme.name" placeholder="如 trojan-cert" /></n-form-item>
         <n-form-item label="域名"><n-input v-model:value="acme.domain" placeholder="如 node.example.com（需已在 Cloudflare 解析）" /></n-form-item>
         <n-form-item label="验证方式">
-          <n-select v-model:value="acme.method" :options="[
+          <MenuSelect v-model:value="acme.method" :options="[
             {label:'Cloudflare DNS（推荐，无需端口，支持泛域名）',value:'dns-cf'},
             {label:'Webroot（网站根目录）',value:'webroot'},
             {label:'HTTP-01 standalone（需 80 端口空闲）',value:'http-01'},
@@ -99,7 +99,7 @@
         </n-form-item>
         <n-form-item v-if="acme.method === 'webroot'" label="网站根目录"><n-input v-model:value="acme.webroot" placeholder="/var/www/html" /></n-form-item>
         <n-form-item label="兼容策略">
-          <n-select v-model:value="acme.acme_profile" :options="[
+          <MenuSelect v-model:value="acme.acme_profile" :options="[
             {label:'自动兼容（推荐，规则可随版本安全演进）',value:'auto'},
             {label:'最大兼容（固定 RSA 2048 + 优先 ISRG Root X1）',value:'compatible'},
             {label:'现代优先（ECDSA P-256 + CA 默认链）',value:'modern'},
@@ -109,7 +109,7 @@
       <div style="font-size:12px;color:var(--text-3);">Cloudflare Token 取自系统设置；签发后会核验私钥、域名、有效期和完整信任链，全部通过才会保存和下发。自动兼容当前采用 RSA 2048 + 优先 X1 链；已有证书仍沿用原策略。<b>DNS 验证通常需要 1-2 分钟</b>，点「申请」后请耐心等待、勿关闭弹窗。</div>
       <template #footer>
         <n-space justify="end">
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button @click="showAcme = false">取消</n-button>
           <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
           <n-button type="primary" class="highlight-arc-button" :loading="submitting" @click="submitAcme">申请</n-button>
@@ -127,7 +127,7 @@
       </n-form>
       <template #footer>
         <n-space justify="end">
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button @click="showPaste = false">取消</n-button>
           <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
           <n-button type="primary" class="highlight-arc-button" :loading="submitting" @click="submitPaste">保存</n-button>
@@ -145,7 +145,7 @@
       <div style="font-size:12px;color:var(--text-3);">自签证书用于 TUIC / Hysteria2 等允许跳过校验的客户端；客户端需勾选「允许不安全」。</div>
       <template #footer>
         <n-space justify="end">
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button @click="showSelf = false">取消</n-button>
           <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
           <n-button type="primary" class="highlight-arc-button" :loading="submitting" @click="submitSelf">生成</n-button>
@@ -159,14 +159,14 @@
         <n-form-item label="证书 PEM（fullchain）">
           <div style="width:100%;">
             <n-input :value="exp.certificate" type="textarea" :rows="6" readonly style="font-family:var(--ff-mono);font-size:11px;" />
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" style="margin-top:4px;" @click="copy(exp.certificate)">复制证书</n-button>
           </div>
         </n-form-item>
         <n-form-item label="私钥 PEM">
           <div style="width:100%;">
             <n-input :value="exp.key" type="textarea" :rows="6" readonly style="font-family:var(--ff-mono);font-size:11px;" />
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" style="margin-top:4px;" @click="copy(exp.key)">复制私钥</n-button>
           </div>
         </n-form-item>
@@ -176,8 +176,9 @@
 </template>
 
 <script setup lang="ts">
+import MenuSelect from '@/components/MenuSelect.vue'
 import { ref, reactive, onMounted } from 'vue'
-import { NCard, NButton, NTag, NSpin, NEmpty, NModal, NForm, NFormItem, NInput, NInputNumber, NSelect, NSwitch, NSpace, useMessage, useDialog } from 'naive-ui'
+import { NCard, NButton, NTag, NSpin, NEmpty, NModal, NForm, NFormItem, NInput, NInputNumber, NSwitch, NSpace, useMessage, useDialog } from 'naive-ui'
 import { apiList, apiGet, apiPost, apiPut, apiDelete } from '@/api'
 import { fmtDateTime } from '@/utils/format'
 import { copyText } from '@/utils/clipboard'

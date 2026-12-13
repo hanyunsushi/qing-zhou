@@ -15,9 +15,9 @@
       <n-tab-pane name="nodes" tab="节点">
         <div class="page-toolbar">
           <span class="spacer" />
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button size="small" @click="openGroup()">添加分组</n-button>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button size="small" @click="openNodeImport">批量导入</n-button>
           <!-- 标准默认弧边按钮：添加与清除筛选共用普通按钮合同，仅圆角为18px。 -->
           <n-button class="default-arc-button" size="small" @click="openNode()">添加节点</n-button>
@@ -31,7 +31,7 @@
                   <n-tag size="tiny" :type="gv.isUngrouped ? 'default' : 'info'" :bordered="false">{{ gv.nodes.length }} 节点</n-tag>
                   <!-- 标准默认弧边按钮：添加与清除筛选共用普通按钮合同，仅圆角为18px。 -->
                   <n-button class="default-arc-button" size="tiny" @click="openNodeInGroup(gv.group)">＋ 添加节点</n-button>
-                  <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                  <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                   <n-button size="tiny" :disabled="!reuseCatalog.length" @click="openReuse(gv.group)">复用入口</n-button>
                   <!-- 标准默认弧边按钮：分组编辑与同组操作共用18px弧边和32px几何。 -->
                   <n-button v-if="gv.group" size="tiny" class="default-arc-button" @click="openGroup(gv.group)">编辑</n-button>
@@ -74,7 +74,7 @@
                           <i class="route-dot"></i>
                           <span class="route-copy">
                             <small>{{ step.role }}</small>
-                            <b :title="step.label">{{ step.label }}</b>
+                            <b :data-qz-hint="step.label">{{ step.label }}</b>
                           </span>
                         </span>
                       </template>
@@ -82,7 +82,7 @@
                     <div v-if="cardRoute(r).warning" class="route-warning">{{ cardRoute(r).warning }}</div>
                   </div>
                   <div class="lc-foot">
-                    <span class="order-hint" title="拖动卡片调整节点顺序">⋮⋮ 拖动排序</span>
+                    <span class="order-hint" data-qz-hint="拖动卡片调整节点顺序">⋮⋮ 拖动排序</span>
                     <span class="node-actions">
                       <!-- 标准默认弧边按钮：节点编辑与删除、拖动共用操作轨道几何。 -->
                       <n-button size="tiny" class="default-arc-button" @click="openNode(r)">编辑</n-button>
@@ -160,7 +160,7 @@
                   <span v-else-if="seg.kind === 'route-disabled'" class="topo-arrow relay warn"><i></i><em>落地链路已停用</em></span>
                   <!-- 原本该走中转，落地被删后降级成本机直连；出口 IP 已经变了。 -->
                   <span v-else-if="seg.kind === 'downgraded'" class="topo-arrow relay warn"
-                        title="原落地入站已被删除，此中转已降级为从本机直连出网；编辑并保存该入站可消除此提示">
+                        data-qz-hint="原落地入站已被删除，此中转已降级为从本机直连出网；编辑并保存该入站可消除此提示">
                     <i></i><em>原落地已删除 · 现本机直连</em>
                   </span>
                 </template>
@@ -215,7 +215,7 @@
               </div>
               <!-- 后台每隔一段自动拉一次，失败时节点会被清成 0，订阅里也就没了。
                    错误只进了 last_error 和服务端日志，面板上必须说出来。 -->
-              <div v-if="r.last_error" class="src-err" :title="r.last_error">拉取失败：{{ r.last_error }}</div>
+              <div v-if="r.last_error" class="src-err" :data-qz-hint="r.last_error">拉取失败：{{ r.last_error }}</div>
               <div class="lc-foot">
                 <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
                 <n-button size="tiny" type="primary" class="highlight-arc-button" @click="handleFetchSource(r.id)">拉取</n-button>
@@ -240,7 +240,7 @@
       <!-- 填写框 -->
       <n-input v-model:value="reuseSearch" clearable placeholder="搜索地区、机器、协议、端口、Tag 或来源分组" />
       <div v-if="filteredReuseCatalog.length" class="reuse-list">
-        <button v-for="entry in filteredReuseCatalog" :key="entry.tag" type="button" class="reuse-entry" @click="chooseReuseEntry(entry)">
+        <button v-for="entry in filteredReuseCatalog" :key="entry.tag" type="button" class="reuse-entry text-action" @click="chooseReuseEntry(entry)">
           <span class="reuse-entry-main">
             <span class="reuse-entry-head">
               <b>{{ entry.serverLabel }}</b>
@@ -275,11 +275,11 @@
             </n-radio-group>
           </n-form-item>
           <n-form-item v-if="nodeForm.type === 'self_built'" label="入站 Tag">
-            <n-select v-model:value="nodeForm.inbound_tag" :options="inboundOptions" placeholder="选择入站" />
+            <MenuSelect v-model:value="nodeForm.inbound_tag" :options="inboundOptions" placeholder="选择入站" />
           </n-form-item>
           <n-form-item v-if="nodeForm.type === 'self_built'" label="固定落地">
             <div style="width:100%;">
-              <n-select v-model:value="nodeForm.route_upstream_inbound_id" :options="routeLandingOptions" placeholder="沿用入站链路" />
+              <MenuSelect v-model:value="nodeForm.route_upstream_inbound_id" :options="routeLandingOptions" placeholder="沿用入站链路" />
               <div class="form-tip">选择后，本节点使用独立派生凭据，并按认证身份从共享入口转发到该落地；可重复添加节点来复用同一入口。</div>
               <n-alert v-if="nodeForm.route_upstream_broken" type="warning" :show-icon="false" style="margin-top:8px;">原固定落地已被删除，本逻辑线路已停止认证并从订阅隐藏，避免出口 IP 意外变成线路机；请重新选择落地，或明确改为沿用入站链路后保存。</n-alert>
             </div>
@@ -288,7 +288,7 @@
             <n-input v-model:value="nodeForm.share_link" type="textarea" :rows="3" placeholder="vless://... 或订阅链接" />
           </n-form-item>
           <n-form-item label="分组">
-            <n-select v-model:value="nodeForm.group_ids" :options="groupOptions" multiple placeholder="选择分组" />
+            <MenuSelect v-model:value="nodeForm.group_ids" :options="groupOptions" multiple placeholder="选择分组" />
           </n-form-item>
           <n-form-item label="启用"><n-switch v-model:value="nodeForm.enabled" /></n-form-item>
         </n-form>
@@ -305,7 +305,7 @@
             <n-input v-model:value="importLinks" type="textarea" :rows="8" placeholder="每行一个分享链接或粘贴订阅内容(base64)" />
           </n-form-item>
           <n-form-item label="分组">
-            <n-select v-model:value="importGroupIds" :options="groupOptions" multiple placeholder="选择分组" />
+            <MenuSelect v-model:value="importGroupIds" :options="groupOptions" multiple placeholder="选择分组" />
           </n-form-item>
         </n-form>
         <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
@@ -339,7 +339,7 @@
           <n-form-item label="名称"><n-input v-model:value="sourceForm.name" /></n-form-item>
           <n-form-item label="URL"><n-input v-model:value="sourceForm.url" placeholder="https://..." /></n-form-item>
           <n-form-item label="分组">
-            <n-select v-model:value="sourceForm.group_ids" :options="groupOptions" multiple placeholder="选择分组" />
+            <MenuSelect v-model:value="sourceForm.group_ids" :options="groupOptions" multiple placeholder="选择分组" />
           </n-form-item>
           <n-form-item label="启用"><n-switch v-model:value="sourceForm.enabled" /></n-form-item>
         </n-form>
@@ -351,11 +351,12 @@
 </template>
 
 <script setup lang="ts">
+import MenuSelect from '@/components/MenuSelect.vue'
 import { useConsoleActions } from '@/runtime/console-actions'
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import {
   NTabs, NTabPane, NDrawer, NDrawerContent, NButton, NForm, NFormItem, NInput, NInputNumber,
-  NSelect, NSwitch, NRadioGroup, NRadio, NTag, NSpin, NEmpty, NCard, NModal, useMessage
+  NSwitch, NRadioGroup, NRadio, NTag, NSpin, NEmpty, NCard, NModal, useMessage
 } from 'naive-ui'
 import { apiList, apiPost, apiPut, apiDelete } from '@/api'
 import { timeAgo, fmtDateTime } from '@/utils/format'
@@ -924,23 +925,21 @@ useConsoleActions([
 .reuse-intro > b { color: var(--text); font-size: 13px; }
 .reuse-intro p { margin: 5px 0 0; line-height: 1.5; }
 .reuse-list { display: flex; flex-direction: column; gap: 8px; max-height: 430px; margin-top: 12px; overflow-y: auto; }
+/* 纯文本按钮：可复用的入站按整行触发，保留名称、协议和路径。 */
 .reuse-entry {
   display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px;
-  border: 1px solid var(--border); border-radius: var(--r); background: var(--card);
-  color: inherit; text-align: left; font: inherit; cursor: pointer;
-  transition: border-color .18s ease, background .18s ease;
+  text-align: left; font-family: inherit;
 }
-.reuse-entry:hover { border-color: var(--accent); background: var(--accent-subtle); }
 .reuse-entry-main { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
 .reuse-entry-head { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .reuse-entry-head > b { overflow: hidden; color: var(--text); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
 .reuse-proto, .reuse-current { flex: none; padding: 1px 6px; border-radius: var(--r); font-size: 10px; font-weight: 600; }
-.reuse-proto { background: var(--accent-soft); color: var(--accent-strong); }
+.reuse-proto { background: var(--card-hover); color: var(--control-ink); }
 .reuse-current { background: rgba(24, 160, 88, .1); color: #168a4c; }
 .reuse-machine { overflow: hidden; color: var(--text-2); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
 .reuse-tag { overflow: hidden; color: var(--text-3); font: 10.5px/1.35 var(--ff-mono); text-overflow: ellipsis; white-space: nowrap; }
 .reuse-groups { color: var(--text-3); font-size: 10.5px; }
-.reuse-pick { display: inline-flex; flex: none; align-items: center; gap: 5px; color: var(--accent-strong); font-size: 12px; font-weight: 600; }
+.reuse-pick { display: inline-flex; flex: none; align-items: center; gap: 5px; color: var(--control-ink); font-size: 12px; font-weight: 600; }
 .reuse-pick i { font-style: normal; transition: transform .18s ease; }
 .reuse-entry:hover .reuse-pick i { transform: translateX(2px); }
 
@@ -974,7 +973,7 @@ useConsoleActions([
 .node-sort-card { cursor: grab; transition: opacity .2s ease, transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .node-sort-card:active { cursor: grabbing; }
 .node-sort-card.dragging { opacity: .45; transform: scale(.985); }
-.node-sort-card.drag-over { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.node-sort-card.drag-over { border-color: var(--control-ink); box-shadow: 0 0 0 2px var(--card-hover); }
 .order-hint { display: inline-flex; align-items: center; gap: 5px; color: var(--text-3); font-size: 11px; user-select: none; }
 .order-hint:first-letter { letter-spacing: 0; }
 .node-actions { margin-left: auto; }

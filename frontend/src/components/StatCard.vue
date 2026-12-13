@@ -11,8 +11,8 @@
       <span class="sc-label">{{ label }}</span>
       <span v-if="badge" class="sc-badge" :style="{ background: badgeColor + '1a', color: badgeColor }">{{ badge }}</span>
     </div>
-    <div class="sc-value" :style="valueColor ? { color: valueColor } : {}" :title="String(value)"><template v-for="(part, index) in valueParts" :key="index"><span :class="{ numeric: /\d/.test(part) }">{{ part }}</span></template></div>
-    <div class="sc-sub" :title="sub">{{ sub }}<span v-if="clickable" class="sc-arrow" aria-hidden="true">›</span></div>
+    <div class="sc-value" :style="valueColor ? { color: valueColor } : {}" :data-qz-hint="String(value)"><template v-for="(part, index) in valueParts" :key="index"><span :class="{ numeric: /\d/.test(part) }">{{ part }}</span></template></div>
+    <div class="sc-sub" :data-qz-hint="sub">{{ sub }}<span v-if="clickable" class="sc-arrow" aria-hidden="true">›</span></div>
     <div v-if="$slots.default" class="sc-extra"><slot /></div>
   </component>
 </template>
@@ -47,7 +47,7 @@ defineEmits<{ (e: 'click'): void }>()
 
 .stat-card.clickable { cursor: pointer; }
 /* 悬浮效果：悬停只增加阴影，纸面、边框和位置保持不变。 */
-/* 可跳转统计卡：悬浮时辅助说明变为 Apple 蓝，提示整张卡可进入对应页面。 */
+/* 可跳转统计卡：悬浮时辅助说明变为 黑色，提示整张卡可进入对应页面。 */
 .stat-card:hover, .stat-card:focus-visible {
   background: var(--card);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
@@ -55,7 +55,7 @@ defineEmits<{ (e: 'click'): void }>()
   opacity: 1;
 }
 .stat-card.clickable:hover .sc-arrow { opacity: 1; transform: none; }
-.stat-card.clickable:hover .sc-sub, .stat-card.clickable:focus-visible .sc-sub { color: var(--accent); }
+.stat-card.clickable:hover .sc-sub, .stat-card.clickable:focus-visible .sc-sub { color: var(--control-ink); }
 
 .sc-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .sc-label { font-size: 12.5px; color: var(--text-2); font-weight: 550; }

@@ -19,7 +19,9 @@
 
     <!-- KPI -->
     <div class="kpi-row">
-      <div v-for="k in kpis" :key="k.key" class="kpi" :class="{ clickable: k.onClick }" @click="k.onClick?.()">
+      <div v-for="k in kpis" :key="k.key" class="kpi" :class="{ clickable: k.onClick }"
+           :role="k.onClick ? 'button' : undefined" :tabindex="k.onClick ? 0 : undefined"
+           @click="k.onClick?.()" @keydown.enter.prevent="k.onClick?.()" @keydown.space.prevent="k.onClick?.()">
         <div class="kpi-top">
           <span class="kpi-label">{{ k.label }}</span>
           <!-- 区分-状态牌：KPI 环比只表达增长状态，不使用图表分类色。 -->
@@ -102,8 +104,8 @@
               <thead>
                 <tr>
                   <th class="l">套餐</th>
-                  <th v-for="c in pkgCols" :key="c.k" :class="['sortable', { on: pkgSort === c.k }]" @click="sortPkg(c.k)">
-                    {{ c.l }}<span v-if="pkgSort === c.k">{{ pkgDesc ? ' ↓' : ' ↑' }}</span>
+                  <th v-for="c in pkgCols" :key="c.k" :class="['sortable', { on: pkgSort === c.k }]" :aria-sort="pkgSort === c.k ? (pkgDesc ? 'descending' : 'ascending') : 'none'">
+                    <button type="button" class="table-sort-action" @click="sortPkg(c.k)">{{ c.l }}<span v-if="pkgSort === c.k">{{ pkgDesc ? ' ↓' : ' ↑' }}</span></button>
                   </th>
                   <th></th>
                 </tr>
@@ -150,11 +152,11 @@
           <div class="filters">
             <!-- 填写框 -->
             <n-input v-model:value="uf.q" size="small" clearable placeholder="搜索用户名 / 邮箱" style="width:190px;" @update:value="debouncedUsers" />
-            <n-select v-model:value="uf.status" size="small" clearable placeholder="状态" style="width:120px;"
+            <MenuSelect v-model:value="uf.status" size="small" clearable placeholder="状态" style="width:120px;"
                       :options="[{label:'正常',value:'active'},{label:'封禁',value:'banned'}]" @update:value="loadUsers" />
-            <n-select v-model:value="uf.package_id" size="small" clearable placeholder="套餐" style="width:170px;"
+            <MenuSelect v-model:value="uf.package_id" size="small" clearable placeholder="套餐" style="width:170px;"
                       :options="pkgOptions" @update:value="loadUsers" />
-            <n-select v-model:value="uf.expiry" size="small" clearable placeholder="到期" style="width:130px;"
+            <MenuSelect v-model:value="uf.expiry" size="small" clearable placeholder="到期" style="width:130px;"
                       :options="[{label:'未过期',value:'active'},{label:'7天内到期',value:'expiring_7d'},{label:'已过期',value:'expired'}]"
                       @update:value="loadUsers" />
             <n-checkbox v-model:checked="uf.online" @update:checked="loadUsers">仅在线</n-checkbox>
@@ -169,24 +171,26 @@
               <table class="tbl">
                 <thead>
                   <tr>
-                    <th class="l sortable" :class="{ on: uf.sort === 'username' }" @click="sortUser('username')">用户</th>
+                    <th class="l sortable" :class="{ on: uf.sort === 'username' }" :aria-sort="uf.sort === 'username' ? (uf.desc ? 'descending' : 'ascending') : 'none'">
+                    <button type="button" class="table-sort-action" @click="sortUser('username')">用户</button>
+                  </th>
                     <th class="l">套餐</th>
-                    <th class="sortable" :class="{ on: uf.sort === 'range_traffic' }" @click="sortUser('range_traffic')">
-                      {{ days }}天流量<span v-if="uf.sort === 'range_traffic'">{{ uf.desc ? ' ↓' : ' ↑' }}</span>
-                    </th>
-                    <th class="sortable" :class="{ on: uf.sort === 'traffic' }" @click="sortUser('traffic')">
-                      累计流量<span v-if="uf.sort === 'traffic'">{{ uf.desc ? ' ↓' : ' ↑' }}</span>
-                    </th>
+                    <th class="sortable" :class="{ on: uf.sort === 'range_traffic' }" :aria-sort="uf.sort === 'range_traffic' ? (uf.desc ? 'descending' : 'ascending') : 'none'">
+                    <button type="button" class="table-sort-action" @click="sortUser('range_traffic')">{{ days }}天流量<span v-if="uf.sort === 'range_traffic'">{{ uf.desc ? ' ↓' : ' ↑' }}</span></button>
+                  </th>
+                    <th class="sortable" :class="{ on: uf.sort === 'traffic' }" :aria-sort="uf.sort === 'traffic' ? (uf.desc ? 'descending' : 'ascending') : 'none'">
+                    <button type="button" class="table-sort-action" @click="sortUser('traffic')">累计流量<span v-if="uf.sort === 'traffic'">{{ uf.desc ? ' ↓' : ' ↑' }}</span></button>
+                  </th>
                     <th>额度</th>
-                    <th class="sortable" :class="{ on: uf.sort === 'expiry' }" @click="sortUser('expiry')">
-                      到期<span v-if="uf.sort === 'expiry'">{{ uf.desc ? ' ↓' : ' ↑' }}</span>
-                    </th>
-                    <th class="sortable" :class="{ on: uf.sort === 'last_online' }" @click="sortUser('last_online')">
-                      最后在线<span v-if="uf.sort === 'last_online'">{{ uf.desc ? ' ↓' : ' ↑' }}</span>
-                    </th>
-                    <th class="sortable" :class="{ on: uf.sort === 'spend' }" @click="sortUser('spend')">
-                      消费<span v-if="uf.sort === 'spend'">{{ uf.desc ? ' ↓' : ' ↑' }}</span>
-                    </th>
+                    <th class="sortable" :class="{ on: uf.sort === 'expiry' }" :aria-sort="uf.sort === 'expiry' ? (uf.desc ? 'descending' : 'ascending') : 'none'">
+                    <button type="button" class="table-sort-action" @click="sortUser('expiry')">到期<span v-if="uf.sort === 'expiry'">{{ uf.desc ? ' ↓' : ' ↑' }}</span></button>
+                  </th>
+                    <th class="sortable" :class="{ on: uf.sort === 'last_online' }" :aria-sort="uf.sort === 'last_online' ? (uf.desc ? 'descending' : 'ascending') : 'none'">
+                    <button type="button" class="table-sort-action" @click="sortUser('last_online')">最后在线<span v-if="uf.sort === 'last_online'">{{ uf.desc ? ' ↓' : ' ↑' }}</span></button>
+                  </th>
+                    <th class="sortable" :class="{ on: uf.sort === 'spend' }" :aria-sort="uf.sort === 'spend' ? (uf.desc ? 'descending' : 'ascending') : 'none'">
+                    <button type="button" class="table-sort-action" @click="sortUser('spend')">消费<span v-if="uf.sort === 'spend'">{{ uf.desc ? ' ↓' : ' ↑' }}</span></button>
+                  </th>
                     <th></th>
                   </tr>
                 </thead>
@@ -227,10 +231,10 @@
           </n-spin>
 
           <div v-if="userTotal > pageSize" class="pager">
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" :disabled="page === 0" @click="goPage(page - 1)">上一页</n-button>
             <span class="muted">{{ page + 1 }} / {{ Math.ceil(userTotal / pageSize) }}</span>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" :disabled="(page + 1) * pageSize >= userTotal" @click="goPage(page + 1)">下一页</n-button>
           </div>
         </n-card>
@@ -240,8 +244,9 @@
 </template>
 
 <script setup lang="ts">
+import MenuSelect from '@/components/MenuSelect.vue'
 import { ref, computed, reactive, onMounted, onUnmounted, nextTick, watch, h, defineComponent } from 'vue'
-import { NCard, NTabs, NTabPane, NRadioGroup, NRadioButton, NInput, NSelect, NCheckbox, NButton, NTag, NSpin, useMessage } from 'naive-ui'
+import { NCard, NTabs, NTabPane, NRadioGroup, NRadioButton, NInput, NCheckbox, NButton, NTag, NSpin, useMessage } from 'naive-ui'
 import * as echarts from '@/utils/echarts'
 import { apiGet, apiList } from '@/api'
 import { fmtBytes, fmtTotal, fmtDate, timeAgo } from '@/utils/format'

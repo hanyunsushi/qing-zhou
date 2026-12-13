@@ -20,11 +20,11 @@
         </div>
         <div style="flex:2;min-width:240px;">
           <div style="font-size:12px;color:var(--text-3);margin-bottom:4px;">Scopes</div>
-          <n-select v-model:value="form.scopes" :options="scopeOpts" multiple placeholder="至少选一个" />
+          <MenuSelect v-model:value="form.scopes" :options="scopeOpts" multiple placeholder="至少选一个" />
         </div>
         <div>
           <div style="font-size:12px;color:var(--text-3);margin-bottom:4px;">有效期</div>
-          <n-select v-model:value="form.ttl" :options="ttlOpts" style="width:140px;" />
+          <MenuSelect v-model:value="form.ttl" :options="ttlOpts" style="width:140px;" />
         </div>
         <!-- 高亮弧边按钮：创建 API Token 是当前页面的主动作。 -->
         <n-button type="primary" class="highlight-arc-button" :loading="creating" @click="createToken">创建</n-button>
@@ -32,7 +32,7 @@
       <div v-if="createdPlain" style="margin-top:12px;padding:10px;background:var(--bg-soft);border-radius:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <span style="font-size:12px;font-weight:600;color:var(--warning);">请立即复制，关闭后无法再查看明文</span>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button size="tiny" @click="copyPlain">复制</n-button>
         </div>
         <div style="font-family:var(--ff-mono);font-size:12px;word-break:break-all;">{{ createdPlain }}</div>
@@ -69,8 +69,9 @@
 </template>
 
 <script setup lang="ts">
+import MenuSelect from '@/components/MenuSelect.vue'
 import { ref, reactive, onMounted } from 'vue'
-import { NCard, NInput, NButton, NTag, NSpin, NSelect, NEmpty, NAlert, useMessage, useDialog } from 'naive-ui'
+import { NCard, NInput, NButton, NTag, NSpin, NEmpty, NAlert, useMessage, useDialog } from 'naive-ui'
 import { apiList, apiPost, apiDelete } from '@/api'
 import { fmtDateTime } from '@/utils/format'
 import { copyText } from '@/utils/clipboard'

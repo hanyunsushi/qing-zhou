@@ -236,8 +236,9 @@
   --duration-fast: 160ms;
   --duration-considered: 240ms;
   --ease-standard: cubic-bezier(.22,1,.36,1);
-  --accent-strong: var(--accent-button-hover, #299bff);
-  --accent-subtle: rgba(0,136,255,.12);
+  --accent: var(--control-ink, #000);
+  --accent-strong: var(--control-ink-hover, #292929);
+  --accent-subtle: rgba(0,0,0,.08);
   --accent-foreground: #fff;
   max-width: 100%;
 }

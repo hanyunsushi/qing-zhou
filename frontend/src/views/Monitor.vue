@@ -146,7 +146,7 @@
             <div class="card-header">
               <div class="card-title">
                 <span class="status-beacon" :class="s.status" />
-                <span class="server-name" :title="s.name">{{ s.name }}</span>
+                <span class="server-name" :data-qz-hint="s.name">{{ s.name }}</span>
               </div>
               <!-- 区分-状态牌：服务器运行状态使用 Apple 语义色浅色面与彩色文字。 -->
               <span class="status-badge" :class="s.status">
@@ -160,8 +160,8 @@
               <span v-if="s.provider" class="tag">{{ s.provider }}</span>
               <span v-if="s.spec" class="tag spec">{{ s.spec }}</span>
               <!-- 区分-信息牌：价格来自手填资产月费，默认零值不展示；金额和计费单位分用数字与正文字体。 -->
-              <span v-if="Number(s.price) > 0" class="tag price" title="资产设置中的月费"><span class="numeric">¥{{ Number(s.price).toFixed(2) }}</span><span class="price-unit">/月</span></span>
-              <span v-if="s.days_left != null" class="tag expiry" :class="expiryCls(s.days_left)" title="距离到期剩余天数">
+              <span v-if="Number(s.price) > 0" class="tag price" data-qz-hint="资产设置中的月费"><span class="numeric">¥{{ Number(s.price).toFixed(2) }}</span><span class="price-unit">/月</span></span>
+              <span v-if="s.days_left != null" class="tag expiry" :class="expiryCls(s.days_left)" data-qz-hint="距离到期剩余天数">
                 <i class="exp-dot" />剩 {{ s.days_left }} 天
               </span>
             </div>
@@ -191,31 +191,31 @@
 
               <!-- 详细信息网格 -->
               <div class="info-grid">
-                <div class="info-cell" title="实时上行速率">
+                <div class="info-cell" data-qz-hint="实时上行速率">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
                   <div><span class="ic-label">上行</span><span class="ic-val">{{ fmtBytes(s.metrics.net_up) }}/s</span></div>
                 </div>
-                <div class="info-cell" title="实时下行速率">
+                <div class="info-cell" data-qz-hint="实时下行速率">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
                   <div><span class="ic-label">下行</span><span class="ic-val">{{ fmtBytes(s.metrics.net_down) }}/s</span></div>
                 </div>
-                <div class="info-cell" :title="`1 / 5 / 15 分钟平均负载`">
+                <div class="info-cell" :data-qz-hint="`1 / 5 / 15 分钟平均负载`">
                   <InterfaceIcon name="overview" :size="2" />
                   <div><span class="ic-label">负载</span><span class="ic-val">{{ s.metrics.load1.toFixed(2) }} / {{ s.metrics.load5.toFixed(2) }} / {{ s.metrics.load15.toFixed(2) }}</span></div>
                 </div>
-                <div class="info-cell" title="运行时长">
+                <div class="info-cell" data-qz-hint="运行时长">
                   <InterfaceIcon name="time" :size="2" />
                   <div><span class="ic-label">运行</span><span class="ic-val">{{ fmtUptime(s.metrics.uptime) }}</span></div>
                 </div>
-                <div class="info-cell" v-if="s.metrics.tcp_connections != null" title="TCP 连接数">
+                <div class="info-cell" v-if="s.metrics.tcp_connections != null" data-qz-hint="TCP 连接数">
                   <InterfaceIcon name="subscription" :size="2" />
                   <div><span class="ic-label">连接</span><span class="ic-val">{{ s.metrics.tcp_connections }}</span></div>
                 </div>
-                <div class="info-cell" v-if="s.metrics.process_count != null" title="进程数">
+                <div class="info-cell" v-if="s.metrics.process_count != null" data-qz-hint="进程数">
                   <InterfaceIcon name="control" :size="2" />
                   <div><span class="ic-label">进程</span><span class="ic-val">{{ s.metrics.process_count }}</span></div>
                 </div>
-                <div class="info-cell wide" v-if="s.metrics.platform" title="操作系统 / 架构">
+                <div class="info-cell wide" v-if="s.metrics.platform" data-qz-hint="操作系统 / 架构">
                   <InterfaceIcon name="server" :size="2" />
                   <div><span class="ic-label">系统</span><span class="ic-val ellip">{{ s.metrics.platform }}<template v-if="s.metrics.arch"> · {{ s.metrics.arch }}</template></span></div>
                 </div>
@@ -275,7 +275,7 @@
                 <div class="upstream-balance-head">
                   <img :src="item.provider === 'oci' ? ociLogo : cloudflareLogo" :alt="item.provider === 'oci' ? 'Oracle Cloud Infrastructure' : 'Cloudflare'" class="upstream-provider-logo" />
                   <span class="upstream-provider-name">{{ item.provider === 'oci' ? 'Oracle Cloud' : 'Cloudflare' }}</span>
-                  <span class="upstream-drag-hint" title="拖动调整余额顺序">⋮⋮</span>
+                  <span class="upstream-drag-hint" data-qz-hint="拖动调整余额顺序">⋮⋮</span>
                 </div>
                 <template v-if="item.usage?.success">
                   <div class="upstream-balance-value">{{ upstreamBalanceValue(item) }}</div>
@@ -790,7 +790,7 @@ onUnmounted(() => {
   background: var(--card); border: 1px solid var(--border); border-radius: var(--r);
   box-shadow: var(--shadow-sm); transition: box-shadow .18s var(--ease-standard), border-color .18s var(--ease-standard);
 }
-.server-card:hover { box-shadow: var(--shadow); border-color: var(--accent); }
+.server-card:hover { box-shadow: var(--shadow); border-color: var(--control-ink); }
 /* 展示卡片：悬浮子卡时父级上游卡不切换蓝色边框或额外阴影。 */
 .upstream-balance-card:hover { box-shadow: var(--shadow-sm); border-color: var(--border); }
 
@@ -832,7 +832,7 @@ onUnmounted(() => {
 .spark-wrap { position: relative; margin: 0 16px 12px; height: 40px; border-radius: var(--r); background: var(--bg-soft); overflow: hidden; }
 .spark { width: 100%; height: 100%; display: block; }
 .spark-area { fill: url(#spark-grad); }
-.spark-line { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.spark-line { fill: none; stroke: var(--svg-accent); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .spark-tag { position: absolute; top: 5px; left: 8px; font-size: 9.5px; color: var(--text-3); font-weight: 600; letter-spacing: .02em; }
 
 /* 交换分区 */
@@ -875,7 +875,7 @@ onUnmounted(() => {
 /* 展示卡片：上游子卡悬浮只增加中性阴影，保持页面底色、位置和尺寸。 */
 .upstream-balance-item:hover { background: var(--bg); box-shadow: 0 8px 28px rgba(0, 0, 0, .08); transform: none; }
 .upstream-balance-item.dragging { opacity: .45; transform: scale(.98); }
-.upstream-balance-item.drag-over { background: var(--accent-soft); }
+.upstream-balance-item.drag-over { background: var(--card-hover); }
 .upstream-balance-head { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .upstream-provider-logo { width: 16px; height: 16px; flex: 0 0 16px; display: block; object-fit: contain; }
 .upstream-provider-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 650; color: var(--text-2); }

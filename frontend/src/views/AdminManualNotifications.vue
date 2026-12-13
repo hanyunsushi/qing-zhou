@@ -27,7 +27,7 @@
         </n-form-item>
         <!-- 下拉选择菜单：用户选择弹层复用顶栏菜单合同，触发选择器保持原样。 -->
         <n-form-item v-if="form.target_type === 'selected'" label="选择用户">
-          <n-select v-model:value="form.user_ids" multiple filterable clearable :options="userOptions"
+          <MenuSelect v-model:value="form.user_ids" multiple filterable clearable :options="userOptions"
                     :loading="loadingUsers" placeholder="可选择多个用户" />
         </n-form-item>
       </n-form>
@@ -63,8 +63,9 @@
 </template>
 
 <script setup lang="ts">
+import MenuSelect from '@/components/MenuSelect.vue'
 import { h, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-import { NAlert, NButton, NCard, NDataTable, NDescriptions, NDescriptionsItem, NEmpty, NForm, NFormItem, NInput, NModal, NRadio, NRadioGroup, NSelect, NSpace, NSpin, NTag, useDialog, useMessage } from 'naive-ui'
+import { NAlert, NButton, NCard, NDataTable, NDescriptions, NDescriptionsItem, NEmpty, NForm, NFormItem, NInput, NModal, NRadio, NRadioGroup, NSpace, NSpin, NTag, useDialog, useMessage } from 'naive-ui'
 import InfoNotice from '@/components/InfoNotice.vue'
 import { apiGet, apiList, apiPost } from '@/api'
 import { fmtDate } from '@/utils/format'

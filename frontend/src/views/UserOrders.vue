@@ -7,7 +7,7 @@
         <p class="page-sub">消费一目了然，订单轨迹清晰可见</p>
       </div>
       <!-- 强调按钮：订单页右上角商城入口与控制台保持同一强调按钮合同。 -->
-      <n-button size="small" type="primary" class="action-button action-button--emphasis" @click="router.push('/shop')">
+      <n-button size="small" type="primary" class="action-button action-button--emphasis action-button--emphasis-black" @click="router.push('/shop')">
         <template #icon><InterfaceIcon name="shop" /></template>
         去商城
       </n-button>
@@ -60,13 +60,13 @@
     <!-- ============ 筛选交互 ============ -->
     <div class="filters">
       <!-- 路由切换组件：订单状态筛选改变当前列表维度。 -->
-      <n-radio-group v-model:value="statusFilter" size="small" class="route-switch">
+      <n-radio-group v-model:value="statusFilter" size="small" class="route-switch" v-route-indicator>
         <n-radio-button value="all">全部</n-radio-button>
         <n-radio-button value="success">成功</n-radio-button>
         <n-radio-button value="refunded">已退款</n-radio-button>
       </n-radio-group>
       <!-- 填写框 -->
-      <n-select v-model:value="typeSel" size="small" clearable placeholder="按类型筛选"
+      <MenuSelect v-model:value="typeSel" size="small" clearable placeholder="按类型筛选"
                 :options="typeOptions" style="width:150px;" />
       <n-input v-model:value="kw" size="small" clearable placeholder="搜索套餐" style="width:160px;" />
       <span class="spacer" />
@@ -93,7 +93,7 @@
                 <!-- 区分-状态牌：成功/已退款共用全站方形标签几何，状态含义保持。 -->
                 <n-tag :type="o.status === 'success' ? 'success' : 'warning'" :class="o.status === 'success' ? 'n-tag--success-type' : 'n-tag--warning-type'" :bordered="false">{{ o.status === 'success' ? '成功' : '已退款' }}</n-tag>
                 <span class="oi-type">{{ typeLabel(o.type) }}</span>
-                <span class="oi-time" :title="fmtDateTime(o.created_at)">{{ timeAgo(o.created_at) }}</span>
+                <span class="oi-time" :data-qz-hint="fmtDateTime(o.created_at)">{{ timeAgo(o.created_at) }}</span>
               </div>
             </div>
             <div class="oi-side">
@@ -114,7 +114,7 @@
             <span>{{ orders.length ? '当前状态、类型或关键词组合没有命中订单。' : '购买套餐或流量包后，会在这里记录价格、状态和退款明细。' }}</span>
             <!-- 标准默认弧边按钮：添加与清除筛选共用普通按钮合同，仅圆角为18px。 -->
             <n-button class="default-arc-button" v-if="orders.length" size="small" @click="resetFilters">清除筛选</n-button>
-            <!-- 高亮弧边按钮：固定使用实心 Apple 蓝，悬浮/聚焦时变亮。 -->
+            <!-- 高亮弧边按钮：固定使用实心黑底，悬浮/聚焦时变亮。 -->
             <n-button v-else size="small" type="primary" class="highlight-arc-button" @click="router.push('/shop')">去商城看看</n-button>
           </div>
         </template>
@@ -124,9 +124,11 @@
 </template>
 
 <script setup lang="ts">
+import { vRouteIndicator } from '@/utils/route-indicator'
+import MenuSelect from '@/components/MenuSelect.vue'
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
-import { NCard, NSpin, NEmpty, NButton, NTag, NRadioGroup, NRadioButton, NSelect, NInput, NIcon } from 'naive-ui'
+import { NCard, NSpin, NEmpty, NButton, NTag, NRadioGroup, NRadioButton, NInput, NIcon } from 'naive-ui'
 import InterfaceIcon from '@/components/InterfaceIcon.vue'
 import * as echarts from '@/utils/echarts'
 import { apiList } from '@/api'

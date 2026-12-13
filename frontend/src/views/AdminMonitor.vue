@@ -70,7 +70,7 @@
         <span class="alert-cnt">{{ unreadAlerts.length }}</span>
       </template>
       <template #header-extra>
-        <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
         <n-button size="tiny" @click="dismissAll">全部忽略</n-button>
       </template>
       <div v-for="a in shownAlerts" :key="a.id" class="alert-row">
@@ -85,7 +85,7 @@
             <template v-if="a.hits > 1"> · 触发 {{ a.hits }} 次</template>
           </div>
         </div>
-        <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
         <n-button size="tiny" @click="dismissAlert(a.id)">忽略</n-button>
       </div>
       <div v-if="unreadAlerts.length > ALERT_PREVIEW" class="alert-more">
@@ -99,9 +99,9 @@
     <div class="filter-bar">
       <!-- 填写框 -->
       <n-input v-model:value="q" placeholder="搜索名称/位置/提供商" size="small" clearable style="max-width:220px;" />
-      <n-select v-model:value="fStatus" :options="statusOpts" size="small" placeholder="状态" clearable style="width:120px;" />
-      <n-select v-model:value="fLoc" :options="locOpts" size="small" placeholder="位置" clearable style="width:140px;" filterable />
-      <n-select v-model:value="fProv" :options="provOpts" size="small" placeholder="提供商" clearable style="width:140px;" filterable />
+      <MenuSelect v-model:value="fStatus" :options="statusOpts" size="small" placeholder="状态" clearable style="width:120px;" />
+      <MenuSelect v-model:value="fLoc" :options="locOpts" size="small" placeholder="位置" clearable style="width:140px;" filterable />
+      <MenuSelect v-model:value="fProv" :options="provOpts" size="small" placeholder="提供商" clearable style="width:140px;" filterable />
       <span class="spacer" />
       <span class="cnt">{{ filtered.length }}/{{ monitorServers.length }}</span>
     </div>
@@ -118,16 +118,16 @@
         <template #header>
           <div class="srv-head">
             <span class="dot" :class="s.status" />
-            <!-- 项目超链接：真实标题导航，常态蓝色，悬浮/键盘聚焦下划线。 -->
+            <!-- 项目超链接：真实标题导航，常态黑色，悬浮/键盘聚焦下划线。 -->
             <router-link class="srv-name project-link" :to="{ name: 'admin-monitor-detail', params: { id: s.id } }" :aria-label="`查看${s.name}监控详情`">{{ s.name }}</router-link>
             <!-- 区分-信息牌：面板自采集说明采集来源，不表达健康状态。 -->
             <n-tag v-if="s.local || s.panel_metrics" size="small" type="info" :bordered="false">面板自采集</n-tag>
-            <n-tooltip :show-arrow="false" v-else-if="s.metrics && s.probe_outdated" trigger="hover">
+            <HelpTooltip focusable v-else-if="s.metrics && s.probe_outdated">
               <template #trigger>
                 <n-tag size="small" type="warning" :bordered="false">探针 {{ s.probe_version || '版本未知' }} · 待升级</n-tag>
               </template>
               当前 {{ s.probe_version || '无法识别' }}，目标 {{ s.probe_target_version }}
-            </n-tooltip>
+            </HelpTooltip>
             <n-tag v-else-if="s.metrics && s.probe_version" size="small" type="success" :bordered="false">探针 {{ s.probe_version }}</n-tag>
             <n-tag v-if="s.location" size="small" :bordered="false">{{ s.location }}</n-tag>
           </div>
@@ -135,12 +135,12 @@
         <template #header-extra>
           <n-space :size="4" align="center" wrap>
             <!-- 切换开关：公开可见性用于首页，保持独立于管理员监控和探针启用。 -->
-            <n-tooltip :show-arrow="false" trigger="hover">
+            <HelpTooltip>
               <template #trigger>
                 <n-switch :value="s.public_visible" :aria-label="`${s.name}首页公开可见性`" size="small" :loading="visSaving === s.id" @update:value="(v:boolean) => setPublicVisible(s, v)" />
               </template>
               {{ s.panel_metrics && !s.probe_enabled ? '此回环记录没有独立探针，首页本机指标由“面板本机”的公开开关控制' : s.public_visible ? '显示在首页（公开状态页）' : '不显示在首页（公开状态页）' }}
-            </n-tooltip>
+            </HelpTooltip>
             <!-- 标准默认弧边按钮：资产编辑与同组操作共用18px弧边几何。 -->
             <n-button size="tiny" class="default-arc-button" @click="openAsset(s)">编辑</n-button>
             <!-- 本机是面板自采集，没有探针可装 -->
@@ -153,7 +153,7 @@
             >
               {{ s.probe_upgrading ? '安装中' : (!s.metrics ? '一键安装' : (s.probe_outdated ? '一键升级' : '重装探针')) }}
             </n-button>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button v-if="!s.local && !s.panel_metrics" size="tiny" @click="copyInstall(s)">复制命令</n-button>
           </n-space>
         </template>
@@ -175,8 +175,8 @@
 
         <template v-if="s.metrics">
           <div class="metric">
-            <div class="m-row"><span>CPU</span><b>{{ s.metrics.cpu_percent.toFixed(1) }}%</b></div>
-            <n-progress type="line" :percentage="s.metrics.cpu_percent" :show-indicator="false" :height="6" :color="pctColor(s.metrics.cpu_percent)" />
+            <div class="m-row"><span>CPU</span><b>{{ Number.isFinite(s.metrics.cpu_percent) ? s.metrics.cpu_percent.toFixed(1) + '%' : '—' }}</b></div>
+            <n-progress v-if="Number.isFinite(s.metrics.cpu_percent)" type="line" :percentage="s.metrics.cpu_percent" :show-indicator="false" :height="6" :color="pctColor(s.metrics.cpu_percent)" />
           </div>
           <div class="metric">
             <div class="m-row"><span>内存</span><b>{{ fmtBytes(s.metrics.mem_used) }} / {{ fmtBytes(s.metrics.mem_total) }}</b></div>
@@ -189,7 +189,7 @@
           <div class="info-strip">
             <span class="tag-mini">↑ {{ fmtBytes(s.metrics.net_tx) }}/s</span>
             <span class="tag-mini">↓ {{ fmtBytes(s.metrics.net_rx) }}/s</span>
-            <span class="tag-mini">负载 {{ s.metrics.load1.toFixed(2) }}</span>
+            <span class="tag-mini">负载 {{ Number.isFinite(s.metrics.load1) ? s.metrics.load1.toFixed(2) : '—' }}</span>
             <span class="tag-mini">{{ fmtUptime(s.metrics.uptime) }}</span>
           </div>
           <div class="traffic-total">
@@ -246,7 +246,7 @@
               <n-input-number v-model:value="assetForm.expiry_notify_days" :min="1" :max="365" style="width:100%;" />
             </n-form-item>
             <n-form-item label="重复方式">
-              <n-select v-model:value="assetForm.expiry_notify_mode" :options="expiryNotifyModes" />
+              <MenuSelect v-model:value="assetForm.expiry_notify_mode" :options="expiryNotifyModes" />
             </n-form-item>
             <n-form-item v-if="assetForm.expiry_notify_mode === 'count'" label="提醒总次数">
               <n-input-number v-model:value="assetForm.expiry_notify_count" :min="1" :max="365" style="width:100%;" />
@@ -260,7 +260,7 @@
           </n-form-item>
           <template v-if="assetTrafficGB > 0">
             <n-form-item label="计费口径">
-              <n-select v-model:value="assetForm.traffic_accounting_mode" :options="trafficAccountingModes" />
+              <MenuSelect v-model:value="assetForm.traffic_accounting_mode" :options="trafficAccountingModes" />
             </n-form-item>
             <n-form-item label="每月重置日">
               <n-input-number v-model:value="assetForm.traffic_reset_day" :min="1" :max="31" style="width:100%;" />
@@ -278,7 +278,7 @@
                 <n-input-number v-model:value="assetUsedGB" :min="0" :precision="2" style="flex:1;">
                   <template #suffix>GB</template>
                 </n-input-number>
-                <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                 <n-button :loading="calibrating" @click="handleCalibrateTraffic">校准</n-button>
               </div>
             </n-form-item>
@@ -300,10 +300,12 @@
 </template>
 
 <script setup lang="ts">
+import MenuSelect from '@/components/MenuSelect.vue'
+import HelpTooltip from '@/components/HelpTooltip.vue'
 import InterfaceIcon from '@/components/InterfaceIcon.vue'
 import { ref, reactive, computed, onMounted, onUnmounted, nextTick, shallowRef, watch } from 'vue'
 import {
-  NCard, NButton, NSpace, NTag, NProgress, NDrawer, NDrawerContent, NForm, NFormItem, NInput, NInputNumber, NSwitch, NSelect, NEmpty, NTooltip, NAlert, useMessage
+  NCard, NButton, NSpace, NTag, NProgress, NDrawer, NDrawerContent, NForm, NFormItem, NInput, NInputNumber, NSwitch, NEmpty, NAlert, useMessage
 } from 'naive-ui'
 import { apiGet, apiList, apiPost, apiPut } from '@/api'
 import { fmtBytes, fmtDateTime, fmtUptime, pct, toLocalDatetimeInput } from '@/utils/format'
@@ -844,7 +846,7 @@ onUnmounted(() => {
 .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 .dot.online { background: var(--success); }
 .dot.offline { background: var(--danger); }
-/* 项目超链接：标题常态Apple蓝，悬浮下划线由共享链接合同维护。 */
+/* 项目超链接：标题常态黑色，悬浮下划线由共享链接合同维护。 */
 .srv-name {
   cursor: pointer;
   padding: 0;
@@ -859,7 +861,7 @@ onUnmounted(() => {
   white-space: nowrap;
   word-break: keep-all;
 }
-.srv-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.srv-name:focus-visible { outline: 2px solid var(--control-ink); outline-offset: 3px; }
 
 .asset-line { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
 .tag-mini { padding: 2px 6px; background: var(--bg-soft); border-radius: 4px; font-size: 11px; color: var(--text-2); }

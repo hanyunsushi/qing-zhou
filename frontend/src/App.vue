@@ -13,6 +13,7 @@
       </FeedbackProvider>
       </n-dialog-provider>
     </n-message-provider>
+    <TextHints />
     <PageScrollbar v-if="!embedded" />
     <!-- 加载反馈：小点阵居中于本次加载的可见区域，排除保持不变的顶栏和侧栏。 -->
     <DotMatrixLoader v-if="pageLoading" class="page-loading-indicator" :style="loadingPosition" label="页面加载中" />
@@ -20,10 +21,12 @@
 </template>
 
 <script setup lang="ts">
+import { shellViewportKey, useShellViewport } from '@/composables/useShellViewport'
+import TextHints from './components/TextHints.vue'
 import { NConfigProvider, NMessageProvider, NDialogProvider, zhCN, dateZhCN } from 'naive-ui'
 import type { GlobalThemeOverrides } from 'naive-ui'
 import { useConfigStore } from '@/stores/config'
-import { inject, ref } from 'vue'
+import { inject, provide, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { fullShellTransitionPending, useShift5PageTransition } from '@/utils/shift5'
 import FeedbackProvider from '@/components/feedback/FeedbackProvider.vue'
@@ -34,6 +37,7 @@ import { qingzhouEmbeddedKey, qingzhouStyleTargetKey } from '@/runtime/runtime-k
 
 const route = useRoute()
 const embedded = inject(qingzhouEmbeddedKey, false)
+provide(shellViewportKey, useShellViewport(embedded))
 const runtimeStyleTarget = inject(qingzhouStyleTargetKey, undefined)
 const rootShell = ref<HTMLElement | null>(null)
 const loadingPosition = usePageLoadingPosition(() => embedded ? runtimeStyleTarget?.closest<HTMLElement>('.layout-content') ?? null : null)
@@ -51,11 +55,12 @@ useShift5PageTransition(
 
 const themeOverrides: GlobalThemeOverrides = {
   common: {
-    primaryColor: '#0088ff',
-    primaryColorHover: '#299bff',
-    primaryColorPressed: '#299bff',
-    primaryColorSuppl: '#0088ff',
-    infoColor: '#0088ff',
+    // 表单与交互默认用黑色，状态牌和图表沿用各自的语义色。
+    primaryColor: '#000000',
+    primaryColorHover: '#292929',
+    primaryColorPressed: '#292929',
+    primaryColorSuppl: '#000000',
+    infoColor: '#383838',
     successColor: '#34c759',
     warningColor: '#ff8d28',
     errorColor: '#ff383c',
@@ -75,7 +80,7 @@ const themeOverrides: GlobalThemeOverrides = {
   },
   // 提示信息 / 警告信息：各类反馈沿用浅色语义面和图标，不附加边框线。
   Alert: {
-    colorInfo: 'var(--info-soft)', iconColorInfo: 'var(--info)',
+    colorInfo: 'var(--info-soft)', iconColorInfo: 'var(--svg-accent)',
     colorSuccess: 'var(--success-soft)', iconColorSuccess: 'var(--success)',
     colorWarning: 'var(--warn-soft)', iconColorWarning: 'var(--warn)',
     colorError: 'var(--danger-soft)', iconColorError: 'var(--danger)',

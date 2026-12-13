@@ -23,7 +23,7 @@
       <div class="toolbar">
         <!-- 普通按钮 / 悬浮效果：标准刷新SVG悬浮转180度，移开按同速率回转。 -->
         <RefreshButton label="检查更新" :loading="loading" @refresh="check" />
-        <!-- 项目超链接：发布页入口使用全局 Apple 蓝链接合同。 -->
+        <!-- 项目超链接：发布页入口使用全局黑色链接合同。 -->
         <a v-if="info?.url" :href="info.url" target="_blank" rel="noopener" class="release-link">
           在 GitHub 查看发布页 ↗
         </a>
@@ -60,7 +60,7 @@
           </template>
           <template v-else>{{ rollback?.reason || '本机没有保留上一个版本。' }}</template>
         </p>
-        <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
         <n-button size="small" :disabled="!rollback?.available || updating" @click="confirmRollback">
           {{ rollback?.version ? '回滚到 ' + rollback.version : '回滚到上一个版本' }}
         </n-button>
@@ -81,7 +81,7 @@
         <div v-if="releases.length" class="rel-pick">
           <!-- 填写框 -->
           <!-- 下拉选择菜单：版本选择弹层复用顶栏菜单合同，触发选择器保持原样。 -->
-          <n-select
+          <MenuSelect
             v-model:value="selectedTag"
             :options="releaseOptions"
             placeholder="选择版本"
@@ -138,9 +138,10 @@
 </template>
 
 <script setup lang="ts">
+import MenuSelect from '@/components/MenuSelect.vue'
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import InfoNotice from '@/components/InfoNotice.vue'
-import { NSpin, NButton, NTag, NAlert, NProgress, NSelect, useMessage, useDialog } from 'naive-ui'
+import { NSpin, NButton, NTag, NAlert, NProgress, useMessage, useDialog } from 'naive-ui'
 import { apiGet, apiPost } from '@/api'
 import { mdToHtml } from '@/utils/markdown'
 import { fmtDate } from '@/utils/format'
@@ -439,9 +440,9 @@ onUnmounted(() => { if (pollTimer) window.clearTimeout(pollTimer) })
 
 .toolbar { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
 .toolbar .spacer { flex: 1; }
-/* 项目超链接：更新发布页链接常态 Apple 蓝，悬浮使用交互态蓝。 */
-.release-link { font-size: 13px; color: var(--accent); text-decoration: none; }
-.release-link:hover { color: var(--accent-hover); text-decoration: underline; }
+/* 项目超链接：更新发布页链接常态 黑色，悬浮使用交互态灰。 */
+.release-link { font-size: 13px; color: var(--control-ink); text-decoration: none; }
+.release-link:hover { color: var(--control-ink-hover); text-decoration: underline; }
 
 .progress-box {
   margin-top: 16px; padding: 14px 16px;

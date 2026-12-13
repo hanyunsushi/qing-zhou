@@ -7,7 +7,7 @@
         <div class="ctl-group">
           <span class="ctl-label">时间</span>
           <!-- 路由切换组件：用量报表时间范围改变查询维度。 -->
-          <n-radio-group v-model:value="preset" size="small" class="route-switch" @update:value="onPreset">
+          <n-radio-group v-model:value="preset" size="small" class="route-switch" v-route-indicator @update:value="onPreset">
             <n-radio-button v-for="p in presets" :key="p.v" :value="p.v">{{ p.l }}</n-radio-button>
           </n-radio-group>
           <!-- 日期范围选择器：复用原单表面日历，原毫秒边界与load保持。 -->
@@ -16,7 +16,7 @@
 
         <div class="ctl-group grow">
           <span class="ctl-label">套餐</span>
-          <n-select
+          <MenuSelect
             v-model:value="selectedPkgs"
             multiple
             filterable
@@ -32,7 +32,7 @@
 
         <div class="ctl-group grow">
           <span class="ctl-label">用户</span>
-          <n-select
+          <MenuSelect
             v-model:value="selected"
             multiple
             filterable
@@ -120,7 +120,7 @@
             {{ tableMode === 'user' ? `合并同一用户的全部套餐 · 共 ${userSummary.length} 位用户` : `共 ${detail.length} 行` }}
           </span>
           <!-- 路由切换组件：用量报表视图在用户汇总与套餐明细间切换。 -->
-          <n-radio-group v-model:value="tableMode" size="small" class="table-mode route-switch">
+          <n-radio-group v-model:value="tableMode" size="small" class="table-mode route-switch" v-route-indicator>
             <n-radio-button value="user">按用户汇总</n-radio-button>
             <n-radio-button value="package">按套餐明细</n-radio-button>
           </n-radio-group>
@@ -135,9 +135,9 @@
               <tr>
                 <th class="l">用户</th>
                 <th class="l">{{ tableMode === 'user' ? '合并套餐' : '套餐' }}</th>
-                <th v-for="c in cols" :key="c.k" class="sortable" :class="{ on: sortKey === c.k }" @click="sortBy(c.k)">
-                  {{ c.l }}<span v-if="sortKey === c.k">{{ sortDesc ? ' ↓' : ' ↑' }}</span>
-                </th>
+                <th v-for="c in cols" :key="c.k" class="sortable" :class="{ on: sortKey === c.k }" :aria-sort="sortKey === c.k ? (sortDesc ? 'descending' : 'ascending') : 'none'">
+                    <button type="button" class="table-sort-action" @click="sortBy(c.k)">{{ c.l }}<span v-if="sortKey === c.k">{{ sortDesc ? ' ↓' : ' ↑' }}</span></button>
+                  </th>
                 <th class="l">相对消耗</th>
               </tr>
             </thead>
@@ -146,7 +146,7 @@
                 <td class="l"><span class="u-name">{{ d.username || '—' }}</span></td>
                 <td v-if="tableMode === 'user'" class="l merged-packages">
                   <b>{{ d.package_count }} 个套餐</b>
-                  <span :title="d.package_names.join('、')">{{ d.package_names.join('、') || '暂无可归属套餐' }}</span>
+                  <span :data-qz-hint="d.package_names.join('、')">{{ d.package_names.join('、') || '暂无可归属套餐' }}</span>
                 </td>
                 <td v-else class="l">
                   <span class="pkg" :class="{ synthetic: d.package_id <= 0 }">{{ d.package_name }}</span>
@@ -170,10 +170,12 @@
 </template>
 
 <script setup lang="ts">
+import { vRouteIndicator } from '@/utils/route-indicator'
+import MenuSelect from '@/components/MenuSelect.vue'
 import SystemDateRangePicker from './date-range/SystemDateRangePicker.vue'
 import type { DateRange } from './date-range/date-range-picker-react'
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
-import { NCard, NRadioGroup, NRadioButton, NSelect, NButton, NSpin, useMessage } from 'naive-ui'
+import { NCard, NRadioGroup, NRadioButton, NButton, NSpin, useMessage } from 'naive-ui'
 import * as echarts from '@/utils/echarts'
 import { apiGet, apiList } from '@/api'
 import { fmtBytes } from '@/utils/format'

@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="detail-head">
-      <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+      <!-- 纯文本按钮：返回入口使用灰底悬浮面；业务事件、加载和禁用条件保持原定义。 -->
       <n-button size="small" @click="back">返回</n-button>
       <h2 class="page-title">
         <span class="status-beacon" :class="server?.status || ''" />
@@ -30,8 +30,8 @@
         <div v-if="server.metrics" class="metric-grid">
           <div class="metric-card">
             <span class="m-label">CPU</span>
-            <span class="m-val" :class="pctClass(server.metrics.cpu_percent)">{{ server.metrics.cpu_percent.toFixed(1) }}%</span>
-            <n-progress type="line" :percentage="server.metrics.cpu_percent" :show-indicator="false" :height="6" :color="pctColor(server.metrics.cpu_percent)" />
+            <span class="m-val" :class="Number.isFinite(server.metrics.cpu_percent) ? pctClass(server.metrics.cpu_percent) : undefined">{{ Number.isFinite(server.metrics.cpu_percent) ? server.metrics.cpu_percent.toFixed(1) + '%' : '—' }}</span>
+            <n-progress v-if="Number.isFinite(server.metrics.cpu_percent)" type="line" :percentage="server.metrics.cpu_percent" :show-indicator="false" :height="6" :color="pctColor(server.metrics.cpu_percent)" />
           </div>
           <div class="metric-card">
             <span class="m-label">内存</span>
@@ -60,8 +60,8 @@
           </div>
           <div class="metric-card">
             <span class="m-label">系统负载</span>
-            <span class="m-val">{{ server.metrics.load1.toFixed(2) }}</span>
-            <span class="m-sub">{{ server.metrics.load5.toFixed(2) }} / {{ server.metrics.load15.toFixed(2) }}</span>
+            <span class="m-val">{{ Number.isFinite(server.metrics.load1) ? server.metrics.load1.toFixed(2) : '—' }}</span>
+            <span class="m-sub">{{ Number.isFinite(server.metrics.load5) ? server.metrics.load5.toFixed(2) : '—' }} / {{ Number.isFinite(server.metrics.load15) ? server.metrics.load15.toFixed(2) : '—' }}</span>
           </div>
         </div>
 
@@ -69,7 +69,7 @@
         <n-card size="small" style="margin-top:16px;">
           <div class="chart-toolbar">
             <!-- 路由切换组件：监控详情时间范围改变图表查询维度。 -->
-            <n-radio-group v-model:value="range" size="small" class="route-switch" @update:value="loadChart">
+            <n-radio-group v-model:value="range" size="small" class="route-switch" v-route-indicator @update:value="loadChart">
               <n-radio-button v-for="r in ranges" :key="r.value" :value="r.value">{{ r.label }}</n-radio-button>
             </n-radio-group>
             <n-checkbox-group v-model:value="series" size="small" @update:value="drawChart">
@@ -91,6 +91,7 @@
 </template>
 
 <script setup lang="ts">
+import { vRouteIndicator } from '@/utils/route-indicator'
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -201,7 +202,9 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+/* 展示信息模块：长机器名与操作共享标题行，窄屏可换行。 */
+.detail-head .page-title { min-width: 0; overflow-wrap: anywhere; }
+.detail-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
 .page-title { font-size: 20px; margin: 0; display: flex; align-items: center; gap: 8px; }
 .status-beacon { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 .status-beacon.online { background: var(--success); box-shadow: none; }
@@ -211,7 +214,7 @@ onUnmounted(() => {
 .chip { padding: 3px 10px; border-radius: 7px; background: var(--bg-soft); font-size: 12px; color: var(--text-2); }
 .chip.danger { background: var(--danger-soft); color: var(--danger); }
 
-.metric-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.metric-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); gap: 12px; }
 /* 展示卡片 */
 .metric-card { display: flex; flex-direction: column; gap: 4px; padding: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; box-shadow: none; transition: box-shadow .25s ease; transform: none; opacity: 1; }
 /* 悬浮效果：悬停只增加阴影，纸面、边框和位置保持不变。 */

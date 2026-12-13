@@ -40,7 +40,7 @@
           <!-- 填写框 -->
           <n-input v-model:value="tlsSearch" placeholder="搜索名称/SNI" size="small" clearable style="width:200px;max-width:50%;" />
           <span class="spacer" />
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button size="small" @click="toggleAllMachines">{{ allExpanded ? '全部折叠' : '全部展开' }}</n-button>
           <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
           <n-button size="small" type="primary" class="highlight-arc-button" @click="openTls()">添加 TLS</n-button>
@@ -66,7 +66,7 @@
               <div v-if="g.items.length" class="card-grid">
                 <div v-for="(r, idx) in g.items" :key="r.id" class="list-card">
                   <div class="lc-head">
-                    <span class="lc-title wrap" :title="r.name || ''">{{ r.name || '—' }}</span>
+                    <span class="lc-title wrap" :data-qz-hint="r.name || ''">{{ r.name || '—' }}</span>
                     <n-tag :type="r.mode === 'reality' ? 'success' : 'info'" size="tiny" :bordered="false">{{ r.mode === 'reality' ? 'Reality' : '证书 TLS' }}</n-tag>
                     <n-tag v-if="r.cert_info" :type="r.cert_info.expired ? 'error' : r.cert_info.expiring ? 'warning' : 'success'" size="tiny" :bordered="false">
                       {{ r.cert_info.expired ? '已过期' : r.cert_info.days_left + '天' }}
@@ -77,21 +77,21 @@
                     <span class="kv">入站数 <b>{{ tlsUseCount(r.id) }}</b></span>
                   </div>
                   <div class="lc-foot">
-                    <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                    <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                     <n-button size="tiny" class="default-arc-button" @click="openTls(r)">编辑</n-button>
-                    <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                    <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                     <n-button size="tiny" @click="cloneTls(r)">克隆</n-button>
                     <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
                     <n-button size="tiny" quaternary class="delete-button" type="error" @click="deleteTls(r.id)">删除</n-button>
                     <span class="lc-order">
-                      <n-button size="tiny" quaternary :disabled="idx === 0 || reordering" title="上移" @click="moveTls(g, idx, -1)">↑</n-button>
-                      <n-button size="tiny" quaternary :disabled="idx === g.items.length - 1 || reordering" title="下移" @click="moveTls(g, idx, 1)">↓</n-button>
+                      <n-button size="tiny" quaternary :disabled="idx === 0 || reordering" data-qz-hint="上移" aria-label="上移" @click="moveTls(g, idx, -1)">↑</n-button>
+                      <n-button size="tiny" quaternary :disabled="idx === g.items.length - 1 || reordering" data-qz-hint="下移" aria-label="下移" @click="moveTls(g, idx, 1)">↓</n-button>
                     </span>
                   </div>
                 </div>
               </div>
               <n-empty v-else :description="tlsSearch ? '无匹配 TLS' : '该机器暂无 TLS'" size="small" style="padding:18px 0;">
-                <template v-if="!tlsSearch" #extra><!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 --><n-button size="tiny" @click="openTlsFor(g.machine.id)">添加 TLS</n-button></template>
+                <template v-if="!tlsSearch" #extra><!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 --><n-button size="tiny" @click="openTlsFor(g.machine.id)">添加 TLS</n-button></template>
               </n-empty>
             </n-collapse-item>
           </n-collapse>
@@ -103,15 +103,15 @@
         <div class="page-toolbar">
           <n-input v-model:value="inbSearch" placeholder="搜索 tag/协议" size="small" clearable style="width:160px;max-width:40%;" />
           <!-- 下拉选择菜单：一键模板弹层复用顶栏菜单外框、配色与动效，触发器不改。 -->
-          <n-select v-model:value="presetType" :options="presetOpts" placeholder="一键模板" size="small" style="width:180px;" @update:value="applyPreset" />
+          <MenuSelect v-model:value="presetType" :options="presetOpts" placeholder="一键模板" size="small" style="width:180px;" @pick="applyPreset" />
           <span class="spacer" />
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button v-if="checkedIds.size" size="small" @click="batchToggle(true)">批量启用</n-button>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button v-if="checkedIds.size" size="small" @click="batchToggle(false)">批量停用</n-button>
           <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
           <n-button size="tiny" quaternary class="delete-button" v-if="checkedIds.size" type="error" @click="batchDelete">批量删除</n-button>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button size="small" @click="toggleAllMachines">{{ allExpanded ? '全部折叠' : '全部展开' }}</n-button>
           <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
           <n-button size="small" type="primary" class="highlight-arc-button" @click="openInbound()">添加入站</n-button>
@@ -131,7 +131,7 @@
               <template #header-extra>
                 <div class="machine-extra" @click.stop>
                   <n-tag size="tiny" :type="g.enabledCount ? 'success' : 'default'" :bordered="false">启用 {{ g.enabledCount }} / {{ g.total }}</n-tag>
-                  <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                  <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                   <n-button size="tiny" @click="previewMachine(g.machine.id)">预览</n-button>
                   <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
                   <n-button size="tiny" type="primary" class="highlight-arc-button" @click="openInboundFor(g.machine.id)">＋ 入站</n-button>
@@ -141,28 +141,28 @@
                 <div v-for="(r, idx) in g.items" :key="r.id" class="list-card">
                   <div class="lc-head">
                     <n-checkbox :checked="checkedIds.has(r.id)" @update:checked="toggleCheck(r.id)" style="margin-right:6px;" />
-                    <span class="lc-title wrap" :title="r.tag || ''">{{ r.tag || '—' }}</span>
+                    <span class="lc-title wrap" :data-qz-hint="r.tag || ''">{{ r.tag || '—' }}</span>
                     <n-tag :type="r.enabled ? 'success' : 'error'" size="tiny" :bordered="false" style="cursor:pointer;" @click="toggleInbound(r)">{{ r.enabled ? '启用' : '停用' }}</n-tag>
                   </div>
                   <div class="lc-meta">
                     <span class="kv"><n-tag size="tiny" :bordered="false">{{ (r.type || '').toUpperCase() }}</n-tag></span>
                     <span class="kv">端口 <b>{{ r.listen_port }}</b></span>
                     <span class="kv">用户 <b>{{ r.user_count ?? 0 }}</b></span>
-                    <span class="kv">TLS <b :title="tlsName(r.tls_id)">{{ tlsName(r.tls_id) }}</b></span>
-                    <span v-if="r.egress_id" class="kv">出口 <b :title="egressName(r.egress_id)">{{ egressName(r.egress_id) }}</b></span>
+                    <span class="kv">TLS <b :data-qz-hint="tlsName(r.tls_id)">{{ tlsName(r.tls_id) }}</b></span>
+                    <span v-if="r.egress_id" class="kv">出口 <b :data-qz-hint="egressName(r.egress_id)">{{ egressName(r.egress_id) }}</b></span>
                   </div>
                   <div class="lc-foot">
-                    <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                    <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                     <n-button size="tiny" class="default-arc-button" @click="openInbound(r)">编辑</n-button>
-                    <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                    <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                     <n-button size="tiny" @click="cloneInbound(r)">克隆</n-button>
-                    <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                    <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                     <n-button size="tiny" :loading="portChecking === r.id" @click="checkPort(r)">测端口</n-button>
                     <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
                     <n-button size="tiny" quaternary class="delete-button" type="error" @click="deleteInbound(r.id)">删除</n-button>
                     <span class="lc-order">
-                      <n-button size="tiny" quaternary :disabled="idx === 0 || reordering" title="上移" @click="moveInbound(g, idx, -1)">↑</n-button>
-                      <n-button size="tiny" quaternary :disabled="idx === g.items.length - 1 || reordering" title="下移" @click="moveInbound(g, idx, 1)">↓</n-button>
+                      <n-button size="tiny" quaternary :disabled="idx === 0 || reordering" data-qz-hint="上移" aria-label="上移" @click="moveInbound(g, idx, -1)">↑</n-button>
+                      <n-button size="tiny" quaternary :disabled="idx === g.items.length - 1 || reordering" data-qz-hint="下移" aria-label="下移" @click="moveInbound(g, idx, 1)">↓</n-button>
                     </span>
                   </div>
                   <div v-if="portResult[r.id]" class="port-result" :class="{ ok: portResult[r.id].reachable, err: !portResult[r.id].reachable }">
@@ -171,7 +171,7 @@
                 </div>
               </div>
               <n-empty v-else :description="inbSearch ? '无匹配入站' : '该机器暂无入站'" size="small" style="padding:18px 0;">
-                <template v-if="!inbSearch" #extra><!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 --><n-button size="tiny" @click="openInboundFor(g.machine.id)">添加入站</n-button></template>
+                <template v-if="!inbSearch" #extra><!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 --><n-button size="tiny" @click="openInboundFor(g.machine.id)">添加入站</n-button></template>
               </n-empty>
             </n-collapse-item>
           </n-collapse>
@@ -182,7 +182,7 @@
       <n-tab-pane name="egress" tab="代理出口">
         <div class="page-toolbar">
           <span class="spacer" />
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button size="small" @click="openEgressImport()">粘贴导入</n-button>
           <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
           <n-button size="small" type="primary" class="highlight-arc-button" @click="openEgress()">添加出口</n-button>
@@ -191,7 +191,7 @@
           <div v-if="egresses.length" class="card-grid">
             <div v-for="r in egresses" :key="r.id" class="list-card">
               <div class="lc-head">
-                <span class="lc-title wrap" :title="r.name">{{ r.name }}</span>
+                <span class="lc-title wrap" :data-qz-hint="r.name">{{ r.name }}</span>
                 <n-tag size="tiny" type="info" :bordered="false">{{ (r.type || '').toUpperCase() }}</n-tag>
                 <n-tag v-if="r.tls_enabled" size="tiny" :type="r.tls_insecure ? 'warning' : 'success'" :bordered="false">
                   {{ r.tls_insecure ? 'TLS·不校验' : 'TLS' }}
@@ -228,13 +228,13 @@
                 <template v-else>❌ 不通（经 {{ r._test.via_server }}）：{{ dispText(r._test.output) }}</template>
               </div>
               <div class="lc-foot">
-                <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                 <n-button size="tiny" :loading="r._testing" @click="testEgress(r)">测试连通</n-button>
-                <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                 <n-button size="tiny" :loading="r._probing" @click="probeEgress(r)">并发探测</n-button>
-                <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                 <n-button size="tiny" :loading="r._cloning" @click="cloneEgress(r)">克隆</n-button>
-                <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                 <n-button size="tiny" class="default-arc-button" @click="openEgress(r)">编辑</n-button>
                 <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
                 <n-button size="tiny" quaternary class="delete-button" type="error" @click="deleteEgress(r.id)">删除</n-button>
@@ -305,10 +305,9 @@
                 <span class="topo-node inet">🌐 互联网</span>
                 <span class="topo-actions">
                   <n-button v-if="!r.upstream_inbound_id && !r.egress_id" class="primary-quiet" size="tiny" quaternary type="primary" @click="addLandingAfter(r)">＋ 串联落地</n-button>
-                  <!-- 下拉选择菜单：挂出口的 popselect 弹层与全局 n-select 菜单统一，触发按钮不改。 -->
-                  <n-popselect v-if="!r.upstream_inbound_id && !r.egress_id && egresses.length" :options="egressPopOpts" class="qz-wide-menu" scrollable @update:value="(v: number) => attachEgress(r, v)">
-                    <n-button class="primary-quiet" size="tiny" quaternary type="primary">＋ 挂出口</n-button>
-                  </n-popselect>
+                  <!-- 下拉选择菜单：挂出口与表单选择共用空间避让，保留原挂接回调。 -->
+                  <MenuSelect v-if="!r.upstream_inbound_id && !r.egress_id && egresses.length" action="＋ 挂出口"
+                    :options="egressPopOpts" wide @pick="v => attachEgress(r, v)" />
                   <!-- 高亮弧边按钮：解除链路复用统一主动作样式，原解除流程不变。 -->
                   <n-button v-else-if="r.upstream_inbound_id" size="tiny" type="primary" class="highlight-arc-button" @click="unlinkRelay(r)">解除中转</n-button>
                   <n-button v-else-if="r.egress_id" size="tiny" type="primary" class="highlight-arc-button" @click="unlinkEgress(r)">解除出口</n-button>
@@ -322,11 +321,11 @@
 
       <n-tab-pane name="preview" tab="配置预览">
         <div class="page-toolbar">
-          <n-select v-model:value="previewSid" :options="serverOpts" v-bind="longSelFor(serverOpts.length)" placeholder="本机" clearable style="width:200px;max-width:60%;" size="small" @update:value="onPreviewServerChange" />
+          <MenuSelect v-model:value="previewSid" :options="serverOpts" filterable wide placeholder="本机" clearable style="width:200px;max-width:60%;" size="small" @update:value="onPreviewServerChange" />
           <span class="spacer" />
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button size="small" :loading="checkLoading" :disabled="!previewJson" @click="runCheck">正确性检查</n-button>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button size="small" :disabled="!previewJson" @click="copyPreview">复制配置</n-button>
           <!-- 普通按钮 / 悬浮效果：标准刷新SVG悬浮转180度，移开按同速率回转。 -->
           <RefreshButton label="刷新配置预览" :loading="previewLoading" :disabled="!previewJson" @refresh="loadPreview" />
@@ -367,16 +366,16 @@
             </n-radio-group>
           </n-form-item>
           <n-form-item label="名称"><n-input v-model:value="te.name" /></n-form-item>
-          <n-form-item label="所属服务器"><n-select v-model:value="te.server_id" :options="serverOpts" v-bind="longSelFor(serverOpts.length)" placeholder="本机" clearable /></n-form-item>
+          <n-form-item label="所属服务器"><MenuSelect v-model:value="te.server_id" :options="serverOpts" filterable wide placeholder="本机" clearable /></n-form-item>
           <n-form-item label="SNI 伪装域名">
             <n-input-group>
               <n-input v-model:value="te.server_name" placeholder="www.microsoft.com" style="flex:1;" />
-              <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+              <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
               <n-button :loading="sniTesting" @click="testSni">测试延迟</n-button>
             </n-input-group>
           </n-form-item>
           <n-form-item label=" " v-if="!te.id">
-            <n-select :options="sniPresets" placeholder="选择常用 SNI 预设" size="small" @update:value="v => te.server_name = v" />
+            <MenuSelect :options="sniPresets" placeholder="选择常用 SNI 预设" size="small" @pick="v => te.server_name = v" />
           </n-form-item>
           <n-form-item v-if="sniResult" label=" ">
             <div class="sni-result" :class="sniResult.status">
@@ -389,12 +388,12 @@
               <span v-else class="err"><b>不可达</b> · {{ sniResult.samples?.[0]?.error || '连接失败' }}</span>
             </div>
           </n-form-item>
-          <n-form-item label="uTLS 指纹"><n-select v-model:value="te.fingerprint" :options="fpOpts" /></n-form-item>
+          <n-form-item label="uTLS 指纹"><MenuSelect v-model:value="te.fingerprint" :options="fpOpts" /></n-form-item>
           <template v-if="te.mode === 'reality'">
             <n-form-item label="握手目标">
               <n-input-group>
                 <n-input v-model:value="te.handshake_server" placeholder="留空=同 SNI" style="flex:1;" />
-                <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                 <n-button :loading="hsTesting" @click="testHandshake">测握手</n-button>
               </n-input-group>
             </n-form-item>
@@ -419,14 +418,14 @@
                   <!-- 删除按钮：红字透明底、悬浮浅灰；保留原确认、请求与禁用条件。 -->
                   <n-button size="tiny" type="error" quaternary class="delete-button" aria-label="删除 Short ID" @click="te.short_ids.splice(i, 1)">✕</n-button>
                 </div>
-                <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                 <n-button size="tiny" dashed @click="te.short_ids.push('')">+ 添加 Short ID</n-button>
               </div>
             </n-form-item>
           </template>
           <template v-if="te.mode === 'tls'">
             <n-form-item label="引用证书">
-              <n-select :value="te.cert_id" :options="certOpts" v-bind="longSelFor(certOpts.length)" @update:value="onCertPick" />
+              <MenuSelect :value="te.cert_id" :options="certOpts" filterable wide @pick="onCertPick" />
             </n-form-item>
             <n-form-item v-if="te.cert_id" label=" ">
               <n-tag type="success" size="small" style="white-space:normal;height:auto;">已引用「证书管理」中的证书：SNI 自动取证书域名，真实证书自动关闭「允许不安全」；续期与管理请到证书管理页。</n-tag>
@@ -434,7 +433,7 @@
             <template v-if="!te.cert_id">
             <n-form-item label=" ">
               <div style="display:flex;flex-direction:column;gap:4px;width:100%;">
-                <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                 <n-button :loading="genCertLoading" @click="genSelfSigned">一键生成自签证书（按 SNI）</n-button>
                 <span style="font-size:11px;color:var(--text-3);">自签证书适用于 TUIC / Hysteria2 等允许 insecure 或证书指纹的客户端。需可信证书建议到「证书管理」页申请后在上方引用。</span>
               </div>
@@ -465,10 +464,10 @@
             <n-form-item label="私钥 PEM"><n-input v-model:value="te.key" type="textarea" :rows="3" placeholder="-----BEGIN PRIVATE KEY-----" /></n-form-item>
             </template>
             <n-form-item label="ALPN">
-              <n-select v-model:value="te.alpn" :options="[{label:'h3',value:'h3'},{label:'h2',value:'h2'},{label:'http/1.1',value:'http/1.1'}]" multiple />
+              <MenuSelect v-model:value="te.alpn" :options="[{label:'h3',value:'h3'},{label:'h2',value:'h2'},{label:'http/1.1',value:'http/1.1'}]" multiple />
             </n-form-item>
-            <n-form-item label="最低 TLS"><n-select v-model:value="te.min_version" :options="verOpts" clearable /></n-form-item>
-            <n-form-item label="最高 TLS"><n-select v-model:value="te.max_version" :options="verOpts" clearable /></n-form-item>
+            <n-form-item label="最低 TLS"><MenuSelect v-model:value="te.min_version" :options="verOpts" clearable /></n-form-item>
+            <n-form-item label="最高 TLS"><MenuSelect v-model:value="te.max_version" :options="verOpts" clearable /></n-form-item>
             <n-form-item label="允许不安全"><n-switch v-model:value="te.insecure" /></n-form-item>
           </template>
         </n-form>
@@ -485,7 +484,7 @@
             <div style="width:100%;">
               <n-input-group>
                 <n-input v-model:value="egParseText" placeholder="socks5://user:pass@1.2.3.4:1080 或 1.2.3.4:1080:user:pass" @keyup.enter="parseIntoForm" />
-                <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                 <n-button :loading="egParsing" @click="parseIntoForm">解析填充</n-button>
               </n-input-group>
               <div class="form-tip">把供应商给的那串直接贴进来，自动拆到下面各字段。支持 <code>socks5://</code>／<code>http(s)://</code>／<code>user:pass@host:port</code>／<code>host:port:user:pass</code>／<code>host:port</code>。多条批量导入请用列表页的「粘贴导入」。</div>
@@ -555,7 +554,7 @@
             </n-form-item>
             <n-form-item label="信任证书">
               <div style="width:100%;">
-                <n-select v-model:value="ee.tls_cert_id" :options="egressTrustOpts" v-bind="longSelFor(egressTrustOpts.length)" />
+                <MenuSelect v-model:value="ee.tls_cert_id" :options="egressTrustOpts" filterable wide />
                 <div class="form-tip">
                   这一跳面板是<b>客户端</b>，选的证书只用来<b>校验对方</b>，不会发出去。<br>
                   商用代理保持「系统根证书」；只有代理是你自己搭的、用的正是证书管理里这张证书（含自签）时才需要指定。
@@ -585,7 +584,7 @@
           placeholder="一行一条，支持：&#10;socks5://user:pass@1.2.3.4:1080&#10;http://user:pass@1.2.3.4:8080&#10;1.2.3.4:1080:user:pass&#10;user:pass@1.2.3.4:1080&#10;1.2.3.4:1080&#10;以 # 开头的行会被忽略"
         />
         <div class="form-tip" style="margin:8px 0;">解析只在本地预览，确认无误再导入。没写协议的行会按端口猜类型，猜错的表现是连上后立刻被 RST——导入后请核对。</div>
-        <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
         <n-button block :loading="egImportParsing" @click="parseEgressImport">解析</n-button>
 
         <template v-if="egImportErrors.length">
@@ -625,24 +624,24 @@
           <n-alert v-if="chainSourceId" type="info" :show-icon="false" style="margin-bottom:12px;">
             新入站将作为「<b>{{ chainSourceName }}</b>」的落地，保存后自动建立中转链路（该入站→本入站→互联网）。
           </n-alert>
-          <n-form-item label="协议"><n-select v-model:value="ie.type" :options="protoOpts" :disabled="!!ie.id" /></n-form-item>
+          <n-form-item label="协议"><MenuSelect v-model:value="ie.type" :options="protoOpts" :disabled="!!ie.id" /></n-form-item>
           <n-alert v-if="ie.type === 'mixed'" type="warning" :show-icon="false" style="margin-bottom:12px;">
             <b>Mixed = HTTP + SOCKS5 普通代理</b>，同一端口两种都能用，可直接把「地址 / 端口 / 用户名 / 密码」填进 1Panel、Docker、git 等只认 HTTP/SOCKS 的地方（用户在「我的订阅」页复制）。
             <div style="margin-top:6px;">⚠️ 不挂 TLS 时账号密码与流量<b>均为明文</b>，公网使用请为其绑定一个<b>普通证书 TLS</b>（→ 变成 HTTPS 代理），或用防火墙限制来源 IP。不支持 Reality。</div>
           </n-alert>
           <n-form-item label="名称 / Tag"><n-input v-model:value="ie.tag" /></n-form-item>
-          <n-form-item label="监听地址"><n-select v-model:value="ie.listen" :options="listenOpts" /></n-form-item>
+          <n-form-item label="监听地址"><MenuSelect v-model:value="ie.listen" :options="listenOpts" /></n-form-item>
           <n-form-item label="监听端口"><n-input-number v-model:value="ie.listen_port" :min="1" :max="65535" style="width:100%;" /></n-form-item>
-          <n-form-item label="所属服务器"><n-select v-model:value="ie.server_id" :options="serverOpts" v-bind="longSelFor(serverOpts.length)" placeholder="本机" clearable /></n-form-item>
+          <n-form-item label="所属服务器"><MenuSelect v-model:value="ie.server_id" :options="serverOpts" filterable wide placeholder="本机" clearable /></n-form-item>
           <n-form-item label="落地 / 中转">
             <div style="width:100%;">
-              <n-select v-model:value="ie.upstream_inbound_id" :options="landingOpts" v-bind="longSelFor(landingOpts.length)" @update:value="(v: number) => { if (v) ie.egress_id = 0 }" />
+              <MenuSelect v-model:value="ie.upstream_inbound_id" :options="landingOpts" filterable wide @pick="(v: number) => { if (v) ie.egress_id = 0 }" />
               <div class="form-tip">直接出网＝本入站即落地机；选择某入站＝本入站作为线路机，流量转发到该落地入站再出网。</div>
             </div>
           </n-form-item>
           <n-form-item label="代理出口">
             <div style="width:100%;">
-              <n-select v-model:value="ie.egress_id" :options="egressOpts" v-bind="longSelFor(egressOpts.length)" @update:value="(v: number) => { if (v) ie.upstream_inbound_id = 0 }" />
+              <MenuSelect v-model:value="ie.egress_id" :options="egressOpts" filterable wide @pick="(v: number) => { if (v) ie.upstream_inbound_id = 0 }" />
               <div class="form-tip">选择后本入站的流量经该 SOCKS5/HTTP 代理（如购买的静态 IP）出网，出口 IP 即代理的 IP；与「落地 / 中转」二选一。出口在「代理出口」页管理。</div>
               <n-alert v-if="selectedEgressUdp === 'block'" type="warning" :show-icon="false" style="margin-top:8px;">
                 所选出口的 <b>UDP 策略为「阻断」</b>：本入站的 UDP 会在服务端被丢弃（客户端表现为超时），TUIC / Hysteria / QUIC、以及依赖 UDP 的游戏和音视频将连不上。
@@ -652,10 +651,10 @@
               </n-alert>
             </div>
           </n-form-item>
-          <n-form-item v-if="ie.type !== 'shadowsocks'" label="TLS / Reality"><n-select v-model:value="ie.tls_id" :options="tlsOpts" v-bind="longSelFor(tlsOpts.length)" placeholder="无" clearable /></n-form-item>
+          <n-form-item v-if="ie.type !== 'shadowsocks'" label="TLS / Reality"><MenuSelect v-model:value="ie.tls_id" :options="tlsOpts" filterable wide placeholder="无" clearable /></n-form-item>
           <n-form-item v-if="ie.type === 'mixed' && !ie.tls_id" label=" ">
             <div style="width:100%;">
-              <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+              <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
               <n-button size="small" :loading="quickCertLoading" @click="quickBindCert">🔒 一键生成自签证书并绑定（→ HTTPS 代理）</n-button>
               <div class="form-tip">用该服务器地址自动签一张证书并绑定，公网使用更安全。客户端需勾选「跳过证书验证」；要浏览器/系统信任则改用 ACME 证书。</div>
             </div>
@@ -667,7 +666,7 @@
             <n-tag type="warning" size="small">未配置 TLS，建议为 VLESS/VMess/Trojan 绑定 TLS 或 Reality</n-tag>
           </n-form-item>
           <n-form-item v-if="ie.type === 'vless' && ie.tls_id" label="Flow">
-            <n-select v-model:value="ie.flow" :options="[
+            <MenuSelect v-model:value="ie.flow" :options="[
               {label:'xtls-rprx-vision（推荐）',value:'xtls-rprx-vision'},
               {label:'关闭',value:'none'}
             ]" />
@@ -676,7 +675,7 @@
           <n-form-item label="MPTCP"><n-switch v-model:value="ie.mptcp" /></n-form-item>
           <n-form-item label="启用"><n-switch v-model:value="ie.enabled" /></n-form-item>
           <template v-if="ie.type === 'tuic'">
-            <n-form-item label="拥塞控制"><n-select v-model:value="ie.cc" :options="[{label:'bbr',value:'bbr'},{label:'cubic',value:'cubic'},{label:'new_reno',value:'new_reno'}]" /></n-form-item>
+            <n-form-item label="拥塞控制"><MenuSelect v-model:value="ie.cc" :options="[{label:'bbr',value:'bbr'},{label:'cubic',value:'cubic'},{label:'new_reno',value:'new_reno'}]" /></n-form-item>
             <n-form-item label="0-RTT"><n-switch v-model:value="ie.zero_rtt" /></n-form-item>
           </template>
           <template v-if="ie.type === 'hysteria2' || ie.type === 'hysteria'">
@@ -685,7 +684,7 @@
           </template>
           <template v-if="ie.type === 'hysteria2'">
             <n-form-item label="混淆类型">
-              <n-select v-model:value="ie.obfs_type" :options="[
+              <MenuSelect v-model:value="ie.obfs_type" :options="[
                 {label:'关闭',value:''},
                 {label:'salamander',value:'salamander'},
                 {label:'gecko（1.14+）',value:'gecko'}
@@ -701,7 +700,7 @@
               </n-form-item>
             </template>
             <n-form-item label="BBR 配置">
-              <n-select v-model:value="ie.bbr_profile" :options="[
+              <MenuSelect v-model:value="ie.bbr_profile" :options="[
                 {label:'默认（standard）',value:''},
                 {label:'conservative',value:'conservative'},
                 {label:'standard',value:'standard'},
@@ -724,7 +723,7 @@
             </n-alert>
           </template>
           <template v-if="ie.type === 'shadowsocks'">
-            <n-form-item label="加密方式"><n-select v-model:value="ie.ss_method" :options="ssOpts" /></n-form-item>
+            <n-form-item label="加密方式"><MenuSelect v-model:value="ie.ss_method" :options="ssOpts" /></n-form-item>
           </template>
           <template v-if="ie.type === 'anytls'">
             <n-form-item label="空闲检查(秒)"><n-input-number v-model:value="ie.anytls_idle_check" :min="0" placeholder="30" style="width:100%;" /></n-form-item>
@@ -732,7 +731,7 @@
             <n-form-item label="最小空闲会话"><n-input-number v-model:value="ie.anytls_min_idle" :min="0" placeholder="0" style="width:100%;" /></n-form-item>
           </template>
           <template v-if="['vless','vmess','trojan'].includes(ie.type)">
-            <n-form-item label="传输层"><n-select v-model:value="ie.net" :options="[{label:'TCP',value:'tcp'},{label:'WebSocket',value:'ws'},{label:'gRPC',value:'grpc'},{label:'HTTPUpgrade',value:'httpupgrade'}]" /></n-form-item>
+            <n-form-item label="传输层"><MenuSelect v-model:value="ie.net" :options="[{label:'TCP',value:'tcp'},{label:'WebSocket',value:'ws'},{label:'gRPC',value:'grpc'},{label:'HTTPUpgrade',value:'httpupgrade'}]" /></n-form-item>
             <n-form-item v-if="ie.net === 'ws' || ie.net === 'httpupgrade'" label="路径"><n-input v-model:value="ie.ws_path" placeholder="/" /></n-form-item>
             <n-form-item v-if="ie.net === 'ws' || ie.net === 'httpupgrade'" label="Host 头"><n-input v-model:value="ie.ws_host" placeholder="留空=同 SNI" /></n-form-item>
             <n-form-item v-if="ie.net === 'ws' || ie.net === 'httpupgrade'" label="Early Data"><n-input-number v-model:value="ie.ws_early_data" :min="0" placeholder="0=关闭" style="width:100%;" /></n-form-item>
@@ -754,12 +753,13 @@
 </template>
 
 <script setup lang="ts">
+import MenuSelect from '@/components/MenuSelect.vue'
 import InterfaceIcon from '@/components/InterfaceIcon.vue'
 import { ref, reactive, computed, onMounted, onUnmounted } from 'vue'
 import {
   NTabs, NTabPane, NDrawer, NDrawerContent, NButton, NForm, NFormItem, NInput, NInputNumber, NInputGroup,
-  NSelect, NSwitch, NRadioGroup, NRadio, NTag, NSpin, NEmpty, NCode, NCheckbox, NCollapse, NCollapseItem,
-  NAlert, NPopselect, useMessage, useDialog
+  NSwitch, NRadioGroup, NRadio, NTag, NSpin, NEmpty, NCode, NCheckbox, NCollapse, NCollapseItem,
+  NAlert, useMessage, useDialog
 } from 'naive-ui'
 import { apiList, apiGet, apiGetRaw, apiPost, apiPut, apiDelete } from '@/api'
 import RefreshButton from '@/components/RefreshButton.vue'
@@ -777,23 +777,6 @@ const showIp = ref(localStorage.getItem(IP_KEY) === '1')
 function setShowIp(value: boolean) {
   showIp.value = value
   try { localStorage.setItem(IP_KEY, showIp.value ? '1' : '0') } catch {}
-}
-// 长下拉统一配置：选项名普遍很长（「入站 · 协议 @ 机器」「名称 · 类型 地址:端口」），
-// 单行省略号一截就分不清谁是谁。菜单不跟随触发器宽度 + 选项换行 + 可搜索；
-// 换行与虚拟滚动的固定行高冲突（行是按 index×行高 定位的，换行会压到下一行上），
-// 所以换行时必须关掉虚拟滚动。
-const longSel = {
-  filterable: true,
-  virtualScroll: false,
-  consistentMenuWidth: false,
-  menuProps: { class: 'qz-wide-menu' },
-}
-// 但列表可以很大——出口「粘贴导入」一次就允许 500 条。到那个量级，一次性渲染
-// 全部选项的代价比省略号更疼，于是保留虚拟滚动、放弃换行，靠「菜单按内容宽度」
-// 兜住长名字。给绑定动态列表的下拉用。
-const VIRTUAL_FROM = 120
-function longSelFor(n: number) {
-  return n > VIRTUAL_FROM ? { filterable: true, consistentMenuWidth: false } : longSel
 }
 const genLoading = ref(false)
 
@@ -1074,7 +1057,7 @@ const landingOpts = computed(() => [
       value: n.id,
     })),
 ])
-// value 0 = 未绑定；显式给个「无」选项，否则 n-select 会把裸值 0 显示出来。
+// value 0 = 未绑定；显式给个「无」选项，否则选择框会把裸值 0 显示出来。
 const tlsOpts = computed(() => [{ label: '无', value: 0 }, ...tlsList.value.map(t => ({ label: t.name + ' (' + t.mode + ')', value: t.id }))])
 const protoOpts = [
   { label: 'VLESS', value: 'vless' }, { label: 'VMess', value: 'vmess' }, { label: 'Trojan', value: 'trojan' },
@@ -1842,7 +1825,7 @@ async function load() {
 .sb-overview { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:18px; }
 .sb-overview button { display:flex; align-items:center; gap:10px; min-width:0; padding:11px 12px; border:0; border-radius:12px; background:var(--card); color:inherit; text-align:left; font:inherit; box-shadow:none; cursor:pointer; transition:box-shadow .25s ease; transform:none; opacity:1; }
 .sb-overview button:hover { background:var(--card); box-shadow:0 8px 28px rgba(0, 0, 0, 0.08); transform:none; opacity:1; }
-.sb-overview button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; box-shadow:none; }
+.sb-overview button:focus-visible { outline:2px solid var(--control-ink); outline-offset:2px; box-shadow:none; }
 .sb-overview button > span:last-child { display:flex; min-width:0; flex-direction:column; }
 .sb-overview b { color:var(--text); font-size:18px; line-height:1.15; letter-spacing:0; }
 .sb-overview small { overflow:hidden; margin-top:3px; color:var(--text-3); font-size:10.5px; white-space:nowrap; text-overflow:ellipsis; }

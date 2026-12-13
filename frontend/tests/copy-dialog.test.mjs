@@ -15,14 +15,13 @@ const declarations = selector => {
   return result
 }
 
-test('Dialog ghost cancel uses the shared neutral arc contract without changing autofocus', () => {
-  const selector = '.n-button.n-button--default-type:where(:not(.n-button--secondary):not(.action-button)):where(:not(.n-button--ghost), .n-dialog__action > .n-button--ghost):has(> .n-button__border)'
-  const base = declarations(selector)
-  assert.equal(base['border-radius'], 'var(--r-control)')
-  assert.equal(base['--n-border-focus'], '0 solid transparent')
-  assert.equal(base['--n-border-pressed'], '0 solid transparent')
-  assert.match(css, new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ':hover'))
-  assert.match(read('views/UserShop.vue'), /标准默认弧边按钮 \/ 高亮弧边按钮：[\s\S]*negativeText: '取消'/)
+test('Dialog cancel uses the shared borderless hover surface and retains its action', () => {
+  const selector = '.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger, .copy-field > .n-button):is(.action-button--normal, :has(> .n-button__border), .n-dialog__action > .n-button--default-type))'
+  assert.equal(declarations(selector)['border-radius'], 'var(--r-control)')
+  assert.equal(declarations(selector).background, 'var(--text-button-surface, transparent)')
+  assert.equal(declarations(selector + ' > :is(.n-button__border, .n-button__state-border)').display, 'none')
+  assert.equal(declarations(selector + ':not(:disabled, .n-button--disabled):hover')['--text-button-surface'], 'var(--card-hover)')
+  assert.match(read('views/UserShop.vue'), /纯文本按钮 \/ 高亮弧边按钮：[\s\S]*negativeText: '取消'/)
 })
 
 test('joined copy fields share heights and preserve readonly and copy business handlers', () => {
@@ -48,6 +47,9 @@ test('copy button hover and press change colors only with a fixed keyboard focus
   const focus = declarations('.n-input-group.copy-field > .n-button:not(.n-button--disabled):focus-visible')
   assert.equal(focus.outline, '2px solid var(--copy-focus-color)')
   assert.equal(focus['outline-offset'], '-3px')
-  assert.equal(base['--copy-focus-color'], 'var(--accent)')
+  assert.equal(base['--copy-focus-color'], 'var(--control-ink)')
+  assert.equal(declarations('.n-input-group.copy-field:has(> .n-button--default-type)').gap, '8px')
+  assert.equal(declarations('.n-input-group.copy-field > .n-button.n-button--default-type')['--n-border'], 'none')
+  assert.equal(declarations('.n-input-group.copy-field > .n-button.n-button--primary-type:not(:first-child)')['border-top-left-radius'], '0')
   assert.equal(declarations('.n-input-group.copy-field > .n-button.n-button--primary-type')['--copy-focus-color'], '#fff')
 })

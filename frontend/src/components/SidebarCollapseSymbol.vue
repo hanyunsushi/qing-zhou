@@ -9,6 +9,6 @@ defineProps<{collapsed:boolean}>()
 <style scoped>
 /* 侧边栏 / 组件绘制动画：Ionicons方向图形与菜单同为16px，保留原32px按钮与64px footer。 */
 .sidebar-rail-symbol{display:grid;place-items:center;width:18px;height:20px;transform:rotate(var(--sidebar-symbol-angle));transition:transform .3s ease,color .3s ease}
-:global(.sidebar-collapse-button:hover) .sidebar-rail-symbol,:global(.sidebar-collapse-button:focus-visible) .sidebar-rail-symbol{color:var(--accent)}
+:global(.sidebar-collapse-button:hover) .sidebar-rail-symbol,:global(.sidebar-collapse-button:focus-visible) .sidebar-rail-symbol{color:var(--svg-accent)}
 @media(prefers-reduced-motion:reduce){.sidebar-rail-symbol{transition:none!important;transform:rotate(var(--sidebar-symbol-angle))!important}}
 </style>

@@ -1,7 +1,8 @@
 <template>
   <!-- 区分-状态牌 / 展示信息模块：每台服务器的时间桶折成矩阵；名称和时间使用DOM完整换行。 -->
   <div class="availability-heatmap">
-    <div v-if="!models.length" class="availability-empty">暂无探针服务器</div>
+    <div v-if="!valid" class="availability-empty" role="status">暂无可用的监控数据</div>
+    <div v-else-if="!models.length" class="availability-empty">暂无探针服务器</div>
     <article v-for="server in models" :key="server.key" class="availability-row">
       <header class="availability-label"><strong>{{ server.name }}</strong><span v-if="server.latest" class="availability-time">{{ server.latest.label }}</span><span v-if="server.latest" class="availability-current"><i :style="{background: server.latest.color}"/>{{ server.latest.detail }}</span></header>
       <SkylineHeatmap :model="server.model" :title="server.name + '可用性热力图'" :ready="ready" :legend="legend" @select="$emit('select', $event)"/>
@@ -14,7 +15,9 @@ import SkylineHeatmap from './SkylineHeatmap.vue'
 import { availabilityModels, HEATMAP_STATES, type AvailabilityData, type SkylineCell } from '../utils/heatmap-skyline'
 const props = withDefaults(defineProps<{ data: AvailabilityData; ready?: boolean }>(), { ready: true })
 defineEmits<{ select: [cell: SkylineCell] }>()
-const models = computed(() => availabilityModels(props.data))
+// 提示信息：缺少时间桶或矩阵时显示空态，不将不完整响应绘制成故障。
+const valid = computed(() => Array.isArray(props.data?.servers) && Array.isArray(props.data.buckets) && Array.isArray(props.data.matrix))
+const models = computed(() => valid.value ? availabilityModels(props.data) : [])
 const legend = HEATMAP_STATES.map((state, group) => ({...state, group}))
 </script>
 <style scoped>

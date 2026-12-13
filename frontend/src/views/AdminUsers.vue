@@ -9,7 +9,7 @@
         <!-- 普通按钮 / 悬浮效果：标准刷新SVG悬浮转180度，移开按同速率回转。 -->
         <RefreshButton label="刷新用户列表" :loading="loading" @refresh="load" />
         <!-- 强调按钮：页面级主操作统一复用强调按钮合同。 -->
-        <n-button size="small" type="primary" class="action-button action-button--emphasis" @click="openCreate">
+        <n-button size="small" type="primary" class="action-button action-button--emphasis action-button--emphasis-black" @click="openCreate">
           <template #icon><InterfaceIcon name="add" /></template>
           创建用户
         </n-button>
@@ -30,7 +30,7 @@
       <n-input v-model:value="search" placeholder="搜索用户名 / 邮箱 / 备注" style="width:240px;max-width:60%;" clearable>
         <template #prefix><InterfaceIcon name="search" /></template>
       </n-input>
-      <n-select v-model:value="sortBy" :options="sortOptions" size="small" style="width:132px;" />
+      <MenuSelect v-model:value="sortBy" :options="sortOptions" size="small" style="width:132px;" />
       <span class="spacer" />
       <span class="au-count">{{ filtered.length }} / {{ users.length }}</span>
     </div>
@@ -43,17 +43,17 @@
             <span class="uc-avatar" :style="avatarStyle(u.username)">{{ initial(u.username) }}</span>
             <div class="uc-id">
               <div class="uc-name-row">
-                <span class="uc-name" :title="u.username">{{ u.username }}</span>
-                <span v-if="u.online" class="dot-live" title="在线" />
+                <span class="uc-name" :data-qz-hint="u.username">{{ u.username }}</span>
+                <span v-if="u.online" class="dot-live" data-qz-hint="在线" />
                 <n-tag v-if="u.status === 'banned'" type="error" size="tiny" :bordered="false">封禁</n-tag>
                 <!-- 区分-身份牌：管理员使用浅蓝身份面和Apple原色，独立于头像身份色。 -->
                 <n-tag v-if="u.role === 'admin'" class="identity-badge identity-badge--admin" type="info" size="tiny" :bordered="false">管理员</n-tag>
               </div>
-              <div class="uc-sub" :title="u.email || ''">
+              <div class="uc-sub" :data-qz-hint="u.email || ''">
                 {{ u.email || '未绑定邮箱' }} · {{ u.online ? '在线' : timeAgo(u.last_online_at) }}
               </div>
               <!-- 管理员备注：一眼看出这号是谁的。空备注不占位，卡片高度不变 -->
-              <div v-if="u.remark" class="uc-remark" :title="u.remark">{{ u.remark }}</div>
+              <div v-if="u.remark" class="uc-remark" :data-qz-hint="u.remark">{{ u.remark }}</div>
             </div>
           </div>
 
@@ -68,7 +68,7 @@
               <div class="bar-fill" :style="{ width: barWidth(u), background: barColor(usedPctOf(u)) }" />
             </div>
             <!-- 卡片高度要齐，这行超出就截断；title 让完整内容仍然可得 -->
-            <div class="uc-note" :title="trafficNote(u)">{{ trafficNote(u) }}</div>
+            <div class="uc-note" :data-qz-hint="trafficNote(u)">{{ trafficNote(u) }}</div>
           </div>
 
           <div class="uc-block">
@@ -76,7 +76,7 @@
               <span class="uc-k">每日 Edge 请求</span>
               <span class="uc-v">{{ edgeRequestMain(u) }}</span>
             </div>
-            <div class="uc-note" :title="edgeRequestNote(u)">{{ edgeRequestNote(u) }}</div>
+            <div class="uc-note" :data-qz-hint="edgeRequestNote(u)">{{ edgeRequestNote(u) }}</div>
           </div>
 
           <!-- 套餐：卡片只报「有几份、在用哪几个、什么时候要续」，明细在套餐面板 -->
@@ -95,29 +95,28 @@
               </span>
               <span class="uc-arrow" aria-hidden="true">›</span>
             </div>
-            <div class="uc-note" :title="planNote(u)">{{ planNote(u) }}</div>
+            <div class="uc-note" :data-qz-hint="planNote(u)">{{ planNote(u) }}</div>
           </button>
 
           <div class="uc-meta">
             <span class="kv">积分 <b>{{ u.points }}</b></span>
-            <span class="kv" :title="subFetchTitle(u)">订阅 <b>{{ subFetchText(u) }}</b></span>
+            <span class="kv" :data-qz-hint="subFetchTitle(u)">订阅 <b>{{ subFetchText(u) }}</b></span>
             <span v-if="u.group_ids?.length" class="kv">用户组 <b>{{ groupNames(u.group_ids) }}</b></span>
           </div>
 
           <div class="uc-foot">
             <!-- 高亮弧边按钮：套餐操作与同组编辑、充值、订单共用32px几何，悬浮/聚焦提亮。 -->
             <n-button size="tiny" type="primary" class="highlight-arc-button" @click="openPlans(u)">套餐</n-button>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" class="default-arc-button" @click="openEdit(u)">编辑</n-button>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" @click="openRecharge(u)">充值</n-button>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" @click="openOrders(u)">订单</n-button>
             <span class="spacer" />
             <!-- 下拉选择菜单：用户更多操作弹层复用顶栏菜单合同，触发按钮保持原样。 -->
-            <n-dropdown trigger="click" :options="moreOptions" @select="(k: string) => onMore(k, u)">
-              <n-button size="tiny" quaternary :loading="resettingCreds === u.id">⋯</n-button>
-            </n-dropdown>
+            <MenuSelect action="⋯" aria-label="更多用户操作" :options="moreOptions"
+              :loading="resettingCreds === u.id" @pick="k => onMore(k, u)" />
           </div>
         </div>
       </div>
@@ -154,7 +153,7 @@
 
         <div class="pm-bar">
           <!-- 路由切换组件：套餐状态筛选改变当前用户套餐列表维度。 -->
-          <n-radio-group v-model:value="planFilter" size="small" class="route-switch">
+          <n-radio-group v-model:value="planFilter" size="small" class="route-switch" v-route-indicator>
             <n-radio-button value="all">全部</n-radio-button>
             <n-radio-button value="active">生效中</n-radio-button>
             <n-radio-button value="queued">排队中</n-radio-button>
@@ -169,7 +168,7 @@
           <div v-for="g in planGroups" :key="g.key" class="grp">
             <button class="grp-head" type="button" @click="toggleGroup(g.key)">
               <span class="chev" :class="{ open: openGroups.has(g.key) }" aria-hidden="true">›</span>
-              <span class="grp-name" :title="g.name">{{ g.name }}</span>
+              <span class="grp-name" :data-qz-hint="g.name">{{ g.name }}</span>
               <n-tag v-if="g.kind === 'pool'" size="tiny" type="info" :bordered="false">流量包</n-tag>
               <n-tag v-else-if="g.items.length > 1" size="tiny" :bordered="false">{{ g.items.length }} 份</n-tag>
               <span class="grp-chips">
@@ -182,7 +181,7 @@
             <div class="bar slim">
               <div class="bar-fill" :style="{ width: groupBarWidth(g), background: barColor(groupPct(g)) }" />
             </div>
-            <div class="grp-note" :title="groupNote(g)">{{ groupNote(g) }}</div>
+            <div class="grp-note" :data-qz-hint="groupNote(g)">{{ groupNote(g) }}</div>
 
             <div v-if="openGroups.has(g.key)" class="grp-items">
               <plan-item v-for="p in g.items" :key="p.id" :plan="p" :removing="removingId === p.id"
@@ -206,7 +205,7 @@
         <div class="pm-assign">
           <div class="pm-assign-title">分配套餐（不扣积分）</div>
           <div class="pm-assign-row">
-            <n-select v-model:value="assignPkgId" :options="pkgOptions" placeholder="选择套餐" filterable style="flex:1;" />
+            <MenuSelect v-model:value="assignPkgId" :options="pkgOptions" placeholder="选择套餐" filterable style="flex:1;" />
             <!-- 天数只对订阅计划有意义：流量包加的是共享池，没有按份倒计时。 -->
             <n-input-number v-if="assignIsPlan" v-model:value="assignDays" :min="1" :max="assignDaysMax" :precision="0"
                             :show-button="false" placeholder="天数" style="width:96px;flex:none;" />
@@ -240,7 +239,7 @@
         <n-form-item label="密码"><n-input v-model:value="newUser.password" type="password" /></n-form-item>
         <n-form-item label="积分"><n-input-number v-model:value="newUser.points" :min="0" style="width:100%;" /></n-form-item>
         <n-form-item label="用户组">
-          <n-select v-model:value="newUser.group_ids" :options="userGroupOptions" multiple clearable placeholder="留空 = 只能买公开套餐" />
+          <MenuSelect v-model:value="newUser.group_ids" :options="userGroupOptions" multiple clearable placeholder="留空 = 只能买公开套餐" />
         </n-form-item>
         <n-form-item label="备注">
           <div style="width:100%;">
@@ -288,7 +287,7 @@
         </template>
         <n-form-item label="用户组">
           <div style="width:100%;">
-            <n-select v-model:value="editGroupIDs" :options="userGroupOptions" multiple clearable placeholder="留空 = 只能买公开套餐" />
+            <MenuSelect v-model:value="editGroupIDs" :options="userGroupOptions" multiple clearable placeholder="留空 = 只能买公开套餐" />
             <div class="form-hint">决定该用户能买哪些专属套餐。移出用户组不影响其已购买的套餐。</div>
           </div>
         </n-form-item>
@@ -355,7 +354,7 @@
               <span class="kv">{{ fmtDateTime(o.created_at) }}</span>
             </div>
             <div class="lc-foot">
-              <!-- 高亮弧边按钮：统一实心Apple蓝、悬浮/聚焦/按下提亮；原风险文案、确认和请求状态由业务控制。 -->
+              <!-- 高亮弧边按钮：统一实心黑底、悬浮/聚焦/按下提亮；原风险文案、确认和请求状态由业务控制。 -->
               <n-button v-if="o.status === 'success'" size="tiny" type="primary" class="highlight-arc-button" @click="openRefund(o.id)">退款</n-button>
             </div>
           </div>
@@ -369,11 +368,13 @@
 </template>
 
 <script setup lang="ts">
+import { vRouteIndicator } from '@/utils/route-indicator'
+import MenuSelect from '@/components/MenuSelect.vue'
 import { useConsoleActions } from '@/runtime/console-actions'
-import { ref, computed, reactive, watch, onMounted, h } from 'vue'
+import { ref, computed, reactive, watch, onMounted } from 'vue'
 import {
   NSpin, NInput, NInputNumber, NButton, NModal, NForm, NFormItem, NIcon,
-  NSwitch, NTag, NSelect, NEmpty, NCheckbox, NDropdown, NRadioGroup, NRadioButton,
+  NSwitch, NTag, NEmpty, NCheckbox, NRadioGroup, NRadioButton,
   useMessage, useDialog
 } from 'naive-ui'
 import InterfaceIcon from '@/components/InterfaceIcon.vue'
@@ -575,9 +576,8 @@ function avatarStyle(name: string) {
 
 // ---- 更多操作 ----
 const moreOptions = [
-  { label: '重置节点凭据', key: 'creds' },
-  { type: 'divider', key: 'd1' },
-  { label: () => h('span', { style: 'color:var(--danger)' }, '删除用户'), key: 'delete' },
+  { label: '重置节点凭据', value: 'creds' },
+  { label: '删除用户', value: 'delete', danger: true },
 ]
 function onMore(key: string, u: any) {
   if (key === 'creds') handleResetCreds(u)
@@ -1040,7 +1040,7 @@ useConsoleActions([
   background: var(--card-hover);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
 }
-.ss-item:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.ss-item:focus-visible { outline: 2px solid var(--control-ink); outline-offset: 2px; }
 .ss-val { font-size: 20px; font-weight: 720; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: 0; }
 .ss-label { font-size: 11.5px; color: var(--text-3); }
 
@@ -1086,7 +1086,7 @@ useConsoleActions([
 /* 可跳转套餐块：悬浮复用中性卡片悬浮面，不使用蓝色业务状态底。 */
 .uc-plans:hover { background: var(--card-hover); border-color: transparent; }
 .uc-plans:hover .uc-arrow { opacity: 1; transform: translateX(2px); }
-.uc-plans:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 1px; }
+.uc-plans:focus-visible { outline: 2px solid var(--control-ink); outline-offset: 1px; }
 .uc-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .uc-k { font-size: 11.5px; color: var(--text-3); flex-shrink: 0; }
 .uc-v { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1123,7 +1123,7 @@ useConsoleActions([
 
 .grp { border: 1px solid var(--border); border-radius: var(--r-sm); padding: 10px 12px; margin-bottom: 8px; }
 .grp-head { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; min-width: 0; }
-.grp-head:focus-visible { outline: 2px solid var(--accent-strong); outline-offset: 2px; }
+.grp-head:focus-visible { outline: 2px solid var(--control-ink); outline-offset: 2px; }
 .chev { display: inline-block; color: var(--text-3); transition: transform .2s ease; flex-shrink: 0; }
 .chev.open { transform: rotate(90deg); }
 .grp-name { font-weight: 650; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
@@ -1139,7 +1139,7 @@ useConsoleActions([
 .pm-assign-chips { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .pm-assign-chips-label { font-size: 11.5px; color: var(--text-3); }
 .pm-assign-tip { margin-top: 6px; font-size: 11.5px; color: var(--text-3); line-height: 1.5; }
-.pm-assign-hint { margin-top: 8px; font-size: 11.5px; color: var(--info); line-height: 1.5; }
+.pm-assign-hint { margin-top: 8px; font-size: 11.5px; color: var(--text-2); line-height: 1.5; }
 
 @media (prefers-reduced-motion: reduce) {
   .bar-fill, .chev, .ss-item, .uc-arrow { transition: none; }

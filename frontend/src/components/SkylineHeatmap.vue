@@ -48,13 +48,13 @@ onBeforeUnmount(() => renderer?.dispose())
 .skyline-description { font-size: 12px; color: var(--text-3); flex: 1 1 180px; overflow-wrap: anywhere; line-height: 1.6; }
 .skyline-stage { position: relative; width: 100%; min-width: 0; }
 .skyline-stage canvas { display: block; width: 100%; max-width: 100%; height: 220px; border-radius: 8px; }
-.skyline-stage canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.skyline-stage canvas:focus-visible { outline: 2px solid var(--control-ink); outline-offset: 2px; }
 /* 路由切换组件：使用既有16/12/4合同，按钮焦点独立于指示面。 */
 .skyline-view { position: relative; display: inline-grid; grid-template-columns: repeat(2, 52px); padding: 4px; border-radius: 16px !important; background: var(--bg-subtle); isolation: isolate; }
 .skyline-view-indicator { position: absolute; z-index: -1; left: 4px; top: 4px; bottom: 4px; width: 52px; border-radius: 12px; background: var(--card); transition: transform .24s cubic-bezier(.215,.61,.355,1); pointer-events: none; }
 .skyline-view button { border: 0; border-radius: 12px; min-height: 32px; background: transparent; color: var(--text-2); font: 600 12px/20px var(--ff-body); cursor: pointer; padding: 6px 8px; }
 .skyline-view button[aria-pressed=true] { color: var(--text); }
-.skyline-view button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.skyline-view button:focus-visible { outline: 2px solid var(--control-ink); outline-offset: -2px; }
 /* 提示信息：组件内深色浮层18px角，标题、时间和状态可换行。 */
 .skyline-tip { position: absolute; z-index: 2; pointer-events: none; width: max-content; max-width: min(210px, calc(100% - 16px)); padding: 8px 10px; border-radius: 18px; background: var(--text); color: white; font-size: 12px; line-height: 1.6; box-shadow: var(--shadow-flyout); overflow-wrap: anywhere; }
 .skyline-tip strong,.skyline-tip span { display: block; }
@@ -63,7 +63,7 @@ onBeforeUnmount(() => renderer?.dispose())
 /* 区分-状态牌 / 展示信息模块：图例色块只编码传入的状态或连续活动级别。 */
 .skyline-legend { display: flex; flex-wrap: wrap; gap: 8px; }
 .skyline-legend button { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 2px; background: transparent; font: inherit; color: inherit; cursor: pointer; border-radius: 4px; }
-.skyline-legend button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.skyline-legend button:focus-visible { outline: 2px solid var(--control-ink); outline-offset: 2px; }
 .skyline-legend i { width: 8px; height: 8px; flex: 0 0 auto; border-radius: 2px; }
 .skyline-data { color: var(--text-3); font-size: 12px; margin-top: 10px; }
 .skyline-data summary { cursor: pointer; }

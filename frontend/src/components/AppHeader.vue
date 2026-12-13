@@ -2,26 +2,26 @@
   <!-- 顶栏：直接复用原控件/菜单与回调，嵌入时只把内容挂到Host槽位。 -->
       <Teleport :to="topbarTarget || 'body'" :disabled="!topbarTarget">
       <component :is="topbarTarget ? 'div' : 'header'" v-if="!embedded || topbarTarget" :style="topbarTarget ? { display: 'contents' } : undefined" class="app-header" :class="[topbarTarget ? 'console-kreeproxy-surface console-original-header' : '', { 'is-scrolled': isScrolled, 'is-menu-open': openMenu !== null }]">
-    <div v-if="!topbarTarget" class="header-left" @click="router.push('/')">
+    <router-link v-if="!topbarTarget" class="header-left" to="/">
       <!-- 品牌标识：公共顶栏与其他页面侧栏复用同一品牌层级，保留顶栏原有位置。 -->
       <div class="logo"><BrandMark :size="40" /></div>
       <div class="brand-copy">
         <span class="brand-text">{{ config.config.site_name || 'Kreeproxy' }}</span>
         <span class="brand-caption">服务控制台</span>
       </div>
-    </div>
+    </router-link>
     <div class="header-right">
       <template v-if="auth.isLoggedIn">
         <!-- 顶栏 / 普通按钮：有功能SVG时竖屏仅显示SVG，纯文字按钮保留文字；可访问名称与动作不变。 -->
-        <n-button class="header-nav-trigger topbar-language-reference-trigger" aria-label="控制台" title="控制台" quaternary size="small" @click="router.push('/dashboard')">
+        <n-button class="header-nav-trigger topbar-language-reference-trigger" aria-label="控制台" data-qz-hint="控制台" quaternary size="small" @click="router.push('/dashboard')">
           <template #icon><InterfaceIcon name="home" /></template>
           <span class="topbar-action-label">控制台</span>
         </n-button>
         <!-- 悬浮下拉菜单：管理入口与账户入口共用同一菜单圆角合同。 -->
         <TopbarHoverMenu v-if="auth.isAdmin" :open="openMenu === 'admin'" :options="adminMenu" @open="setMenuOpen('admin', true)" @close="setMenuOpen('admin', false)" @select="handleNav">
-          <template #trigger>
-            <n-button class="header-nav-trigger header-dropdown-trigger topbar-language-reference-trigger topbar-hover-trigger" aria-label="管理" title="管理" quaternary size="small" :aria-expanded="openMenu === 'admin'" aria-haspopup="menu">
-              <template #icon><InterfaceIcon name="settings" :filled="openMenu === 'admin'" /></template>
+          <template #trigger="{ activated }">
+            <n-button class="header-nav-trigger header-dropdown-trigger topbar-language-reference-trigger topbar-hover-trigger" aria-label="管理" quaternary size="small" :aria-expanded="openMenu === 'admin'" aria-haspopup="menu">
+              <template #icon><InterfaceIcon name="settings" :filled="activated" /></template>
               <span class="topbar-action-label">管理</span>
               <span class="topbar-trigger-chevron" :class="{ 'is-open': openMenu === 'admin' }" aria-hidden="true" />
             </n-button>
@@ -29,9 +29,9 @@
         </TopbarHoverMenu>
         <!-- 悬浮下拉菜单：账户入口与管理入口共用同一菜单圆角合同。 -->
         <TopbarHoverMenu :open="openMenu === 'account'" :options="userMenu" @open="setMenuOpen('account', true)" @close="setMenuOpen('account', false)" @select="handleNav">
-          <template #trigger>
-            <n-button class="header-nav-trigger header-dropdown-trigger topbar-language-reference-trigger topbar-account-trigger topbar-hover-trigger" aria-label="账户菜单" title="账户菜单" quaternary size="small" :aria-expanded="openMenu === 'account'" aria-haspopup="menu">
-              <InterfaceIcon name="account" :filled="openMenu === 'account'" class="topbar-account-icon" />
+          <template #trigger="{ activated }">
+            <n-button class="header-nav-trigger header-dropdown-trigger topbar-language-reference-trigger topbar-account-trigger topbar-hover-trigger" aria-label="账户菜单" quaternary size="small" :aria-expanded="openMenu === 'account'" aria-haspopup="menu">
+              <InterfaceIcon name="account" :filled="activated" class="topbar-account-icon" />
               <span class="account-name">{{ auth.user?.username }}</span>
               <span class="topbar-trigger-chevron" :class="{ 'is-open': openMenu === 'account' }" aria-hidden="true" />
             </n-button>
@@ -39,8 +39,8 @@
         </TopbarHoverMenu>
       </template>
       <template v-else>
-        <!-- 强调按钮：登录入口复用全局 action-button 强调按钮样式。 -->
-        <n-button type="primary" size="small" class="action-button action-button--emphasis" @click="router.push('/login')">
+        <!-- 顶栏纯文本按钮：登录入口沿用公共顶栏触发器。 -->
+        <n-button quaternary size="small" class="topbar-language-reference-trigger" @click="router.push('/login')">
           登录
         </n-button>
       </template>
@@ -148,7 +148,9 @@ function handleNav(key: string) {
 @supports (backdrop-filter: initial) {
   .app-header { background: var(--topbar-surface); }
 }
-.header-left { display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+/* 品牌标识：保留可导航首页的键盘焦点和原生链接行为。 */
+.header-left, .header-left:hover, .header-left:focus-visible { color: var(--text); text-decoration: none; }
+.header-left { min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
 .logo {
   width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; flex-shrink: 0;
 }
@@ -162,6 +164,16 @@ function handleNav(key: string) {
 }
 
 
+/* 顶栏：独立站安装模式避让状态栏，宿主顶栏不增加第二份安全区。 */
+header.app-header {
+  height: var(--app-header-total-height);
+  padding-block-start: var(--shell-safe-top);
+  padding-inline-start: calc(16px + var(--shell-safe-left));
+  padding-inline-end: calc(clamp(16px, 4vw, 48px) + var(--shell-safe-right));
+}
+@media (max-width: 640px) {
+  header.app-header { padding-inline-end: calc(12px + var(--shell-safe-right)); }
+}
 /* 顶栏：无背景滤镜支持时保留可读后备面。 */
 @supports not ((backdrop-filter: blur(22px)) or (-webkit-backdrop-filter: blur(22px))) {
   .app-header { --topbar-surface: var(--topbar-scrim-background-fallback); }

@@ -26,7 +26,7 @@
         </div>
         <BranchedMenu v-show="!settingsSearch.trim()" :key="settingsMenuKey" :items="settingsMenuItems"
                       :default-active="activeSectionId" :default-open="settingsMenuDefaultOpen"
-                      color="var(--text)" accent-color="var(--accent)" line-color="var(--border)"
+                      color="var(--text)" accent-color="var(--svg-accent)" line-color="var(--border)"
                       aria-label="设置分支导航" @select="onSettingsMenuSelect" />
       </aside>
       <main ref="settingsMain" class="settings-main">
@@ -38,7 +38,7 @@
       <n-alert v-if="loadError" type="error" :show-icon="true" class="settings-load-error">
         <template #header>系统配置读取失败，未对数据库做任何修改</template>
         {{ loadError }}。为防止空表单覆盖原配置，“保存设置”已禁用。请稍候重试；如果持续失败，请检查服务日志和数据库路径。
-        <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
         <n-button size="small" :loading="loading" class="settings-retry" @click="loadSettings">重新读取</n-button>
       </n-alert>
     <OAuth2Settings v-show="activeSectionId === 'settings-oauth'" />
@@ -48,7 +48,7 @@
           <n-form-item label="站点名称">
             <div class="brand-name-control">
               <n-input v-model:value="form.site_name" />
-              <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+              <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
               <n-button @click="openBrandIconPicker">修改图标</n-button>
             </div>
           </n-form-item>
@@ -57,9 +57,9 @@
               <img :src="brandIconPreview" class="brand-icon-preview" alt="站点图标预览">
               <div class="field-stack">
                 <div class="inline-action">
-                  <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                  <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                   <n-button @click="openBrandIconPicker">上传 PNG / JPEG / WebP</n-button>
-                  <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                  <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                   <n-button :disabled="!form.brand_icon_data_uri" @click="resetBrandIcon">恢复默认</n-button>
                 </div>
                 <div class="form-hint">上传一次会同步替换顶部、侧栏、登录页、浏览器标签页和 Apple 触屏图标；最大 512 KiB。保存设置后全站生效。</div>
@@ -69,7 +69,7 @@
           </n-form-item>
           <n-form-item label="站点描述"><n-input v-model:value="form.site_description" /></n-form-item>
           <n-form-item label="注册模式">
-            <n-select v-model:value="form.register_mode" :options="[{label:'开放注册',value:'open'},{label:'邀请码注册',value:'code'},{label:'关闭注册',value:'closed'}]" />
+            <MenuSelect v-model:value="form.register_mode" :options="[{label:'开放注册',value:'open'},{label:'邀请码注册',value:'code'},{label:'关闭注册',value:'closed'}]" />
           </n-form-item>
           <n-form-item label="邮箱验证">
             <div>
@@ -86,7 +86,7 @@
           <n-form-item label="新用户默认天数"><n-input-number v-model:value="defaultExpiry" :min="0" style="width:200px;" /></n-form-item>
           <n-form-item label="免费节点分组">
             <!-- 选择下拉菜单：点击时保持中性边框，不绘制填写框式高亮。 -->
-            <n-select v-model:value="freeGroupId" :options="groupOptions" placeholder="无计划用户可用的节点分组" clearable style="width:300px;" />
+            <MenuSelect v-model:value="freeGroupId" :options="groupOptions" placeholder="无计划用户可用的节点分组" clearable style="width:300px;" />
           </n-form-item>
           <n-form-item label="用户自助重置凭据">
             <div>
@@ -133,7 +133,7 @@
               <div v-if="hostCandidates.length" class="host-cands">
                 <div class="host-cands-t">点一条填入：</div>
                 <button v-for="c in hostCandidates" :key="c.value" type="button"
-                  class="host-cand" @click="pickNodeHost(c)">
+                  class="host-cand text-action" @click="pickNodeHost(c)">
                   <span class="host-cand-v">{{ c.value }}</span>
                   <span class="host-cand-l">{{ c.label }}<template v-if="c.recommended"> · 推荐</template></span>
                   <span class="host-cand-n">{{ c.note }}</span>
@@ -172,13 +172,13 @@
         </p>
         <n-form label-placement="top">
           <n-form-item label="退款方式">
-            <n-select v-model:value="refundMode" style="width:240px;" :options="[
+            <MenuSelect v-model:value="refundMode" style="width:240px;" :options="[
               {label:'按剩余比例退款',value:'prorated'},
               {label:'全额退款',value:'full'},
             ]" />
           </n-form-item>
           <n-form-item label="套餐计算基准">
-            <n-select v-model:value="refundBasis" :disabled="refundMode==='full'" style="width:240px;" :options="[
+            <MenuSelect v-model:value="refundBasis" :disabled="refundMode==='full'" style="width:240px;" :options="[
               {label:'min(流量, 时间) 取更小（推荐）',value:'min'},
               {label:'只按剩余流量',value:'traffic'},
               {label:'只按剩余时间',value:'time'},
@@ -193,7 +193,7 @@
       <n-card v-show="activeSectionId === 'settings-home'" id="settings-home" class="settings-section" size="small">
         <n-form label-placement="top">
           <n-form-item label="首页模式">
-            <n-select v-model:value="form.homepage_mode" :options="[{label:'监控大屏',value:'monitor'},{label:'自定义页面',value:'custom'}]" />
+            <MenuSelect v-model:value="form.homepage_mode" :options="[{label:'监控大屏',value:'monitor'},{label:'自定义页面',value:'custom'}]" />
           </n-form-item>
           <n-form-item v-if="form.homepage_mode === 'custom'" label="自定义 URL">
             <n-input v-model:value="form.homepage_url" placeholder="https://example.com" />
@@ -208,7 +208,7 @@
         </p>
         <n-form label-placement="top">
           <n-form-item label="帮助文档来源">
-            <n-select v-model:value="form.help_docs_mode" style="width:260px;" :options="[
+            <MenuSelect v-model:value="form.help_docs_mode" style="width:260px;" :options="[
               {label:'内置帮助中心',value:'builtin'},
               {label:'外部帮助文档',value:'external'},
             ]" />
@@ -239,7 +239,7 @@
           <n-form-item label="SMTP 主机"><n-input v-model:value="form.smtp_host" /></n-form-item>
           <n-form-item label="SMTP 端口"><n-input v-model:value="form.smtp_port" /></n-form-item>
           <n-form-item label="加密方式">
-            <n-select v-model:value="form.smtp_security" :options="[{label:'自动',value:'auto'},{label:'SSL/TLS',value:'ssl'},{label:'STARTTLS',value:'starttls'},{label:'无',value:'none'}]" />
+            <MenuSelect v-model:value="form.smtp_security" :options="[{label:'自动',value:'auto'},{label:'SSL/TLS',value:'ssl'},{label:'STARTTLS',value:'starttls'},{label:'无',value:'none'}]" />
           </n-form-item>
           <n-form-item label="SMTP 用户"><n-input v-model:value="form.smtp_user" /></n-form-item>
           <n-form-item label="SMTP 密码"><n-input v-model:value="form.smtp_pass" type="password" show-password-on="click" /></n-form-item>
@@ -247,7 +247,7 @@
           <n-form-item label="发件人名称"><n-input v-model:value="form.smtp_from_name" /></n-form-item>
           <n-form-item label="测试收件人">
             <n-input v-model:value="testEmail" placeholder="发送测试邮件的目标地址" style="width:260px;" />
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button style="margin-left:8px;" :loading="testingSmtp" @click="handleTestSMTP">发送测试</n-button>
           </n-form-item>
         </n-form>
@@ -268,7 +268,7 @@
             <b>当前未配置 Telegram Bot</b>。配好后，用户可在「账户设置」里绑定，用聊天查询订阅 / 套餐 / 流量，并接收到期和流量不足通知。
           </InfoNotice>
           <p class="section-intro">
-            <!-- 项目超链接：设置说明中的外部服务链接统一使用 Apple 蓝。 -->
+            <!-- 项目超链接：设置说明中的外部服务链接统一使用黑色。 -->
             在 <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> 创建机器人，把 Token 贴到下面。
             面板用长轮询收消息，不需要公网 Webhook。Token 加密存储；清空并保存即关闭 Bot。
             订阅地址会发到 Telegram，请提醒用户不要把聊天记录转发出去。
@@ -284,7 +284,7 @@
             </n-form-item>
             <n-form-item label="连接测试">
               <div class="inline-action">
-                <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                 <n-button :loading="testingTg" :disabled="!telegramConfigured && !(form.telegram_bot_token || '').trim()"
                           @click="handleTestTelegram">测试连接</n-button>
                 <span class="form-hint">会调用 getMe；若你自己已绑定，还会往你的聊天发一条测试消息。</span>
@@ -333,7 +333,7 @@
                        maxlength="4096" show-count placeholder="发送该指令时机器人的回复内容" />
             </div>
           </div>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button size="small" :disabled="telegramCustomCommands.length >= 20" @click="addTelegramCustomCommand">
             添加自定义指令
           </n-button>
@@ -401,7 +401,7 @@
               </div>
             </n-form-item>
             <n-form-item label="发送测试">
-              <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+              <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
               <n-button size="small" :loading="testingOps" :disabled="!opsEffective" @click="handleTestOpsAlert">发送测试告警</n-button>
               <span v-if="opsEffective" class="form-hint" style="margin-left:8px;">当前 {{ opsEffective }} 个聊天会收到告警</span>
               <span v-else style="margin-left:8px;color:var(--danger);font-size:12px;">当前没有人会收到告警</span>
@@ -416,16 +416,16 @@
             留空 / 与内置一致时跟随内置（升级会拿到新排版）；改过之后一直用你的版本。
           </p>
           <n-space align="center" style="margin-bottom:8px;">
-            <n-select v-model:value="tgTplKey" :options="tgTplOptions" style="width:220px;" />
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <MenuSelect v-model:value="tgTplKey" :options="tgTplOptions" style="width:220px;" />
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" @click="loadTgTplDefault">载入内置默认</n-button>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" @click="resetTgTpl">恢复内置默认</n-button>
           </n-space>
           <div class="tg-vars">
             <div class="tg-vars-h">本模板可用占位符 <span>（点击插入）</span></div>
             <div v-if="currentTgVars.length" class="tg-vars-list">
-              <button v-for="v in currentTgVars" :key="v.key" type="button" class="tg-var" @click="insertTgVar(v.key)">
+              <button v-for="v in currentTgVars" :key="v.key" type="button" class="tg-var text-action" @click="insertTgVar(v.key)">
                 <code>{{ tgToken(v.key) }}</code>
                 <span>{{ v.desc }}</span>
               </button>
@@ -448,7 +448,7 @@
         <details class="cf-guide">
           <summary class="cf-guide-t">如何获取 Cloudflare API Token（约 1 分钟）</summary>
           <ol>
-            <li>打开 <!-- 项目超链接：Cloudflare 文档入口统一使用 Apple 蓝。 --><a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">Cloudflare → 我的个人资料 → API 令牌</a>，点<b>「创建令牌」</b>。</li>
+            <li>打开 <!-- 项目超链接：Cloudflare 文档入口统一使用黑色。 --><a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">Cloudflare → 我的个人资料 → API 令牌</a>，点<b>「创建令牌」</b>。</li>
             <li>选用模板 <b>「编辑区域 DNS（Edit zone DNS）」</b> —— 它已自带所需权限。<br>（若手动创建，需添加两条权限：<b>区域 · DNS · 编辑</b> 和 <b>区域 · 区域 · 读取</b>。）</li>
             <li>「区域资源」选 <b>包含 → 特定区域 → 你的域名</b>（或「所有区域」）。</li>
             <li>「继续以显示摘要」→ <b>创建令牌</b> → 复制生成的令牌，粘贴到下方。</li>
@@ -498,9 +498,9 @@
             <div style="width:100%;">
               <n-input v-model:value="form.sub_clash_template" type="textarea" :rows="8" placeholder="留空用内置模板" style="font-family:var(--ff-mono);font-size:12px;" />
               <n-space size="small" style="margin-top:6px;">
-                <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                 <n-button size="tiny" @click="loadDefaultTemplate('clash')">载入内置默认（可编辑）</n-button>
-                <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                 <n-button size="tiny" @click="form.sub_clash_template = ''">恢复内置默认（清空）</n-button>
               </n-space>
             </div>
@@ -509,9 +509,9 @@
             <div style="width:100%;">
               <n-input v-model:value="form.sub_singbox_template" type="textarea" :rows="8" placeholder="留空用内置模板" style="font-family:var(--ff-mono);font-size:12px;" />
               <n-space size="small" style="margin-top:6px;">
-                <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                 <n-button size="tiny" @click="loadDefaultTemplate('singbox')">载入内置默认（可编辑）</n-button>
-                <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
                 <n-button size="tiny" @click="form.sub_singbox_template = ''">恢复内置默认（清空）</n-button>
               </n-space>
             </div>
@@ -556,7 +556,7 @@
             <b>手动重建节点配置</b>
             <p>保存 sing-box 相关设置后，可立即重新生成并下发配置。</p>
           </div>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button :loading="rebuilding" @click="handleRebuild">重建 sing-box 配置</n-button>
         </div>
       </n-card>
@@ -598,7 +598,7 @@
                   当前由环境变量 <code>QZ_UPDATE_GITHUB_TOKEN</code> 指定，面板改不动。
                 </template>
                 <template v-else>
-                  在 <!-- 项目超链接：GitHub 令牌入口统一使用 Apple 蓝。 --><a href="https://github.com/settings/tokens" target="_blank" rel="noopener">GitHub → Settings → Developer settings → Personal access tokens</a>
+                  在 <!-- 项目超链接：GitHub 令牌入口统一使用黑色。 --><a href="https://github.com/settings/tokens" target="_blank" rel="noopener">GitHub → Settings → Developer settings → Personal access tokens</a>
                   生成，不勾任何 scope。加密存储，保存后显示为 <code>***</code>；
                   填错了就把这一栏清空再保存，即可退回匿名调用。
                 </template>
@@ -648,9 +648,9 @@
         <div class="backup-actions">
           <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
           <n-button type="primary" class="highlight-arc-button" :loading="savingBackupConfig" @click="saveBackupConfig">保存远端配置</n-button>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button :loading="testingBackupConfig" :disabled="!backupConfig.endpoint || !backupConfig.bucket" @click="testBackupConfig">测试连接</n-button>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button :loading="backingUp" @click="handleBackup">下载本地快照</n-button>
         </div>
 
@@ -661,7 +661,7 @@
             <n-form-item label="保留天数"><n-input-number v-model:value="backupSchedule.retain_days" :min="0" :max="3650" :show-button="false" /></n-form-item>
             <n-form-item label="保留份数"><n-input-number v-model:value="backupSchedule.retain_count" :min="0" :max="100" :show-button="false" /></n-form-item>
           </div>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button :loading="savingBackupSchedule" @click="saveBackupSchedule">保存自动备份计划</n-button>
         </div>
 
@@ -672,7 +672,7 @@
             <div class="backup-record-main"><b>{{ record.file_name }}</b><span>{{ record.format === 'tar.gz' ? '灾备恢复包' : '数据库快照' }} · {{ backupStatusText(record.status) }} · {{ formatBackupTime(record.started_at) }}</span></div>
             <div class="backup-record-meta"><span v-if="record.size_bytes">{{ fmtBytes(record.size_bytes) }}</span><code v-if="record.sha256">{{ record.sha256 }}</code><span v-if="record.error" class="backup-error">{{ record.error }}</span></div>
             <div class="backup-record-actions">
-              <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+              <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
               <n-button v-if="record.status === 'completed'" size="small" @click="downloadRemoteBackup(record)">下载</n-button>
               <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
               <n-button size="tiny" quaternary class="delete-button" type="error" @click="deleteRemoteBackup(record)">删除</n-button>
@@ -688,9 +688,9 @@
           <b>{{ saving ? '正在保存…' : `有 ${dirtyCount} 项未保存更改` }}</b>
           <span>保存后统一生效</span>
         </div>
-        <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
         <n-button :disabled="saving" @click="confirmDiscardChanges">放弃更改</n-button>
-        <!-- 高亮弧边按钮：保存设置是当前设置面板的主动作，复用统一实心 Apple 蓝样式。 -->
+        <!-- 高亮弧边按钮：保存设置是当前设置面板的主动作，复用统一实心黑底样式。 -->
         <n-button type="primary" class="highlight-arc-button" :loading="saving" :disabled="!settingsLoaded" @click="handleSave">保存设置</n-button>
       </div>
     </n-spin>
@@ -700,13 +700,14 @@
 </template>
 
 <script setup lang="ts">
+import MenuSelect from '@/components/MenuSelect.vue'
 import BranchedMenu from '@/components/BranchedMenu.vue'
 import InfoNotice from '@/components/InfoNotice.vue'
 import OAuth2Settings from '@/components/OAuth2Settings.vue'
 import RefreshButton from '@/components/RefreshButton.vue'
 import { ref, reactive, computed, nextTick, onMounted, onBeforeUnmount, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
-import { NAlert, NCard, NCheckbox, NForm, NFormItem, NInput, NInputGroup, NInputNumber, NSelect, NSwitch, NButton, NSpace, NSpin, useDialog, useMessage } from 'naive-ui'
+import { NAlert, NCard, NCheckbox, NForm, NFormItem, NInput, NInputGroup, NInputNumber, NSwitch, NButton, NSpace, NSpin, useDialog, useMessage } from 'naive-ui'
 import { apiGet, apiPost, apiPut, apiDelete, apiList, apiDownload } from '@/api'
 import { useConfigStore } from '@/stores/config'
 import { fmtBytes } from '@/utils/format'
@@ -1625,18 +1626,21 @@ onBeforeUnmount(() => {
 .settings-hero .page-sub { margin-bottom:0; }
 .settings-search { width:min(380px,42vw); }
 .settings-layout { display:grid; grid-template-columns:fit-content(240px) minmax(0, 1fr); align-items:start; gap:22px; }
-/* 二级侧边栏：实际页面使用与示范相同的 BranchedMenu；此处只负责粘性/搜索容器。 */
+/* 二级侧边栏：只改文字和活动指示条，原始分支 SVG 独立保留。 */
+.settings-nav :deep(button[data-active]) { color: var(--control-ink); }
+.settings-nav :deep(nav > span[data-on]) { background: var(--control-ink); }
+.settings-nav :deep(button:focus-visible) { outline: 2px solid var(--control-ink); outline-offset: -2px; }
 .settings-nav { position:sticky; top:84px; min-width:0; max-width:min(240px, 100%); border:0; border-radius:0; background:transparent; box-shadow:none; }
 .settings-search-results { padding-left:14px; }
 .settings-search-heading { padding-bottom:8px; color:var(--text-3); font-size:12px; }
 .settings-search-results > button { display:block; min-height:36px; width:100%; padding:9px 0; border:0; background:transparent; color:var(--text-2); text-align:left; font:400 14px/1.2 var(--ff-body); cursor:pointer; }
 .settings-search-results > button:hover { color:var(--text); }
-.settings-search-results > button.active { color:var(--accent); font-weight:500; }
-.settings-search-results > button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+.settings-search-results > button.active { color:var(--control-ink); font-weight:500; }
+.settings-search-results > button:focus-visible { outline:2px solid var(--control-ink); outline-offset:-2px; }
 .settings-search-empty { padding:20px 10px; color:var(--text-3); font-size:12px; text-align:center; }
 .settings-main { min-width:0; max-width:920px; }
 .settings-section-head { margin:1px 0 13px; }
-.settings-section-group { margin-bottom:3px; color:var(--accent); font-size:10.5px; font-weight:700; letter-spacing:.08em; }
+.settings-section-group { margin-bottom:3px; color:var(--control-ink); font-size:10.5px; font-weight:700; letter-spacing:.08em; }
 .settings-section-head h3 { margin:0; color:var(--text); font-size:20px; font-weight:680; letter-spacing:0; }
 .settings-section-head p { margin:4px 0 0; color:var(--text-2); font-size:12.5px; line-height:1.6; }
 .settings-load-error { margin-bottom:16px; }
@@ -1671,8 +1675,8 @@ onBeforeUnmount(() => {
 .settings-dirty-copy b { color:var(--text); font-size:12.5px; }
 .settings-dirty-copy span { color:var(--text-3); font-size:11px; }
 .form-hint { margin-top: 4px; font-size: 12px; color: var(--text-3); line-height: 1.5; }
-/* 项目超链接：表单辅助说明中的链接统一使用 Apple 蓝。 */
-.form-hint a { color: var(--accent); }
+/* 项目超链接：表单辅助说明中的链接统一使用黑色。 */
+.form-hint a { color: var(--control-ink); }
 .section-intro { max-width:72ch; margin:0 0 14px; color:var(--text-3); font-size:12px; line-height:1.7; }
 .inline-action, .inline-field { display:flex; align-items:center; gap:9px; }
 .field-stack { display:flex; width:100%; flex-direction:column; gap:3px; }
@@ -1689,14 +1693,13 @@ onBeforeUnmount(() => {
 .cf-guide[open] .cf-guide-t { margin-bottom:8px; }
 .cf-guide ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 .cf-guide li { font-size: 12.5px; color: var(--text-2); line-height: 1.6; }
-/* 项目超链接：Cloudflare 获取指引中的链接统一使用 Apple 蓝。 */
-.cf-guide a { color: var(--accent); }
+/* 项目超链接：Cloudflare 获取指引中的链接统一使用黑色。 */
+.cf-guide a { color: var(--control-ink); }
 .host-cands { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .host-cands-t { font-size: 12px; color: var(--text-3); }
-.host-cand { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; width: 100%; max-width: 420px;
-  text-align: left; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 8px;
-  padding: 8px 10px; cursor: pointer; font: inherit; }
-.host-cand:hover { border-color: var(--accent-strong); }
+.host-cand { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 2px 10px; width: 100%; max-width: 420px;
+  text-align: left; overflow-wrap: anywhere;
+  padding: 8px 10px; }
 .host-cand-v { font-family: var(--ff-mono); font-size: 13px; color: var(--text); }
 .host-cand-l { font-size: 12px; color: var(--text-2); align-self: center; }
 .host-cand-n { grid-column: 1 / -1; font-size: 11.5px; color: var(--text-3); line-height: 1.6; }
@@ -1731,8 +1734,8 @@ onBeforeUnmount(() => {
   align-items:center; border:1px solid var(--border); border-radius:10px; background:var(--card);
   cursor:pointer; transition:border-color .16s ease, background .16s ease, box-shadow .16s ease;
 }
-.ops-recipient:hover { border-color:var(--accent-strong); background:var(--bg-soft); box-shadow:var(--shadow-sm); }
-.ops-recipient--checked { border-color:color-mix(in srgb, var(--accent-strong) 58%, var(--border)); background:color-mix(in srgb, var(--accent) 8%, var(--card)); }
+.ops-recipient:hover { border-color:var(--control-ink); background:var(--bg-soft); box-shadow:var(--shadow-sm); }
+.ops-recipient--checked { border-color:color-mix(in srgb, var(--control-ink) 58%, var(--border)); background:color-mix(in srgb, var(--control-ink) 8%, var(--card)); }
 .ops-recipient :deep(.n-checkbox__label) { flex:1; min-width:0; padding-left:10px; }
 .ops-recipient-copy { display:flex; min-width:0; flex-direction:column; gap:4px; line-height:1.3; }
 .ops-recipient-name { overflow:hidden; color:var(--text); font-size:13px; font-weight:650; text-overflow:ellipsis; white-space:nowrap; }
@@ -1758,12 +1761,11 @@ onBeforeUnmount(() => {
 .tg-vars-h span { font-weight: 400; color: var(--text-3); }
 .tg-vars-list { display: flex; flex-direction: column; gap: 4px; max-width: 560px; }
 .tg-var {
-  display: grid; grid-template-columns: minmax(140px, auto) 1fr; gap: 8px 12px;
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px 12px;
   align-items: baseline; text-align: left; width: 100%;
-  background: var(--bg-soft); border: 1px solid var(--border); border-radius: 8px;
-  padding: 6px 10px; cursor: pointer; font: inherit; color: inherit;
+  overflow-wrap: anywhere;
+  padding: 6px 10px;
 }
-.tg-var:hover { border-color: var(--accent-strong); }
 .tg-var code {
   font-size: 12px; background: var(--border); padding: 1px 5px; border-radius: 4px;
   white-space: nowrap;
@@ -1791,7 +1793,7 @@ onBeforeUnmount(() => {
   .settings-section :deep(.n-form-item-blank) { min-width:0; width:100%; }
   .settings-section :deep(.n-input),
   .settings-section :deep(.n-input-number),
-  .settings-section :deep(.n-select),
+  .settings-section :deep(.kf-menu-select),
   .settings-section :deep(.n-input-group) { width:100% !important; max-width:100% !important; }
   .tg-subnav { margin-right:-6px; margin-left:-6px; }
   .restart-condition { grid-template-columns:repeat(2,minmax(0,1fr)); }

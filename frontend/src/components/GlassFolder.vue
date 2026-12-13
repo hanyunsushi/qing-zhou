@@ -26,7 +26,7 @@
           <!-- 玻璃文件夹卡片：最多四页扇形预览；滚轮在有更多纸页时切换预览，不滚动页面。 -->
           <div :id="previewId" class="gf-files" :inert="!open" role="list" :aria-label="`${label}预览`">
             <div v-for="(file, index) in previewFiles" :key="file.id" role="listitem" class="gf-sheet-slot">
-              <button type="button" class="gf-sheet" :style="sheetStyle(index, file)" :aria-label="`查看${file.name}`" :title="file.name" @click="emit('select', file.id)">
+              <button type="button" class="gf-sheet" :style="sheetStyle(index, file)" :aria-label="`查看${file.name}`" :data-qz-hint="file.name" @click="emit('select', file.id)">
                 <span class="gf-lines" aria-hidden="true"><i /><i /><i /><i /><i /></span>
                 <span class="gf-sheet-head"><span class="gf-sheet-name">{{ file.name }}</span><span class="gf-sheet-meta"><template v-if="file.value != null"><span class="numeric">{{ file.value }}</span> {{ file.unit }}</template><template v-else>{{ file.meta }}</template></span></span>
               </button>

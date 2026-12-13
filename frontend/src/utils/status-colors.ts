@@ -3,11 +3,11 @@ export const STATUS_COLORS = {
   success: '#34c759',
   warning: '#ff8d28',
   error: '#ff383c',
-  info: '#0088ff',
+  info: '#383838',
   inactive: '#8e8e93',
 } as const
 
-// 区分-状态牌：状态文字与图形共用Apple原色，不另加深。
+// 区分-状态牌：业务状态使用原色，普通信息使用中性深灰。
 export const STATUS_TEXT_COLORS = STATUS_COLORS
 
 // 区分-状态牌：status-encoded charts and meters intentionally reuse the same

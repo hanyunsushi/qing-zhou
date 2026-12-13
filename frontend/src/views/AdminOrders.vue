@@ -41,9 +41,13 @@
               <th>套餐</th>
               <th>用户</th>
               <th>类型</th>
-              <th class="sortable num" @click="toggleSort('price_points')">金额<span class="sort-ind">{{ sortInd('price_points') }}</span></th>
+              <th class="sortable num" :aria-sort="sortKey === 'price_points' ? (sortDir === 'desc' ? 'descending' : 'ascending') : 'none'">
+                    <button type="button" class="table-sort-action" @click="toggleSort('price_points')">金额<span class="sort-ind">{{ sortInd('price_points') }}</span></button>
+                  </th>
               <th>状态</th>
-              <th class="sortable" @click="toggleSort('created_at')">下单时间<span class="sort-ind">{{ sortInd('created_at') }}</span></th>
+              <th class="sortable" :aria-sort="sortKey === 'created_at' ? (sortDir === 'desc' ? 'descending' : 'ascending') : 'none'">
+                    <button type="button" class="table-sort-action" @click="toggleSort('created_at')">下单时间<span class="sort-ind">{{ sortInd('created_at') }}</span></button>
+                  </th>
               <th class="act-col">操作</th>
             </tr>
           </thead>
@@ -69,7 +73,7 @@
                 </td>
                 <td class="time">{{ fmtDateTime(o.created_at) }}</td>
                 <td class="act-col">
-                  <!-- 高亮弧边按钮：统一实心Apple蓝、悬浮/聚焦/按下提亮；原风险文案、确认和请求状态由业务控制。 -->
+                  <!-- 高亮弧边按钮：统一实心黑底、悬浮/聚焦/按下提亮；原风险文案、确认和请求状态由业务控制。 -->
                   <n-button v-if="o.status === 'success'" size="tiny" type="primary" class="highlight-arc-button" @click="openRefund(o.id)">退款</n-button>
                   <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
                   <n-button size="tiny" quaternary class="delete-button" type="error" @click="handleDelete(o)">删除</n-button>
@@ -104,7 +108,7 @@
                 <span class="kv">{{ fmtDateTime(o.created_at) }}</span>
               </div>
               <div class="lc-foot">
-                <!-- 高亮弧边按钮：统一实心Apple蓝、悬浮/聚焦/按下提亮；原风险文案、确认和请求状态由业务控制。 -->
+                <!-- 高亮弧边按钮：统一实心黑底、悬浮/聚焦/按下提亮；原风险文案、确认和请求状态由业务控制。 -->
                 <n-button v-if="o.status === 'success'" size="tiny" type="primary" class="highlight-arc-button" @click="openRefund(o.id)">退款</n-button>
                 <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
                 <n-button size="tiny" quaternary class="delete-button" type="error" @click="handleDelete(o)">删除</n-button>

@@ -3,7 +3,7 @@
 <template>
   <div class="pi" :class="{ queued: bucket === 'queued', done: bucket === 'finished' }">
     <div class="pi-top">
-      <span class="pi-name" :title="plan.name">{{ plan.name || '份 #' + plan.id }}</span>
+      <span class="pi-name" :data-qz-hint="plan.name">{{ plan.name || '份 #' + plan.id }}</span>
       <n-tag :type="meta.type" size="tiny" :bordered="false">{{ meta.label }}</n-tag>
       <span class="pi-num">{{ amountText }}</span>
     </div>

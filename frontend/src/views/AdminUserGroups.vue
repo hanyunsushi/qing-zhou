@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="page-head"><div><h2 class="page-title">用户组</h2><p class="page-sub">购买权限、专属套餐与成员关系管理</p></div><div class="page-actions"><!-- 强调按钮：页面级主操作统一复用强调按钮合同。 --><n-button type="primary" class="action-button action-button--emphasis" @click="openForm()">创建用户组</n-button></div></div>
+    <div class="page-head"><div><h2 class="page-title">用户组</h2><p class="page-sub">购买权限、专属套餐与成员关系管理</p></div><div class="page-actions"><!-- 强调按钮：页面级主操作统一复用强调按钮合同。 --><n-button type="primary" class="action-button action-button--emphasis action-button--emphasis-black" @click="openForm()">创建用户组</n-button></div></div>
     <p class="section-note" style="margin:0 0 14px;">
       用户组决定<b>谁能购买某个套餐</b>。把用户加进组，再到「套餐管理」里给套餐勾选可购买的用户组，该套餐就只对组内成员可见、可买。
       未绑定任何用户组的套餐对所有人开放。（与「节点管理」里的节点分组无关，那个决定的是买到套餐后能用哪些节点。）
@@ -26,9 +26,9 @@
             </span>
           </div>
           <div class="lc-foot" style="flex-wrap:wrap;">
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" @click="openMembers(g)">成员</n-button>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button size="tiny" class="default-arc-button" @click="openForm(g)">编辑</n-button>
             <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
             <n-button size="tiny" quaternary class="delete-button" type="error" @click="handleDelete(g)">删除</n-button>
@@ -55,7 +55,7 @@
       <p style="font-size:13px;color:var(--text-2);margin-bottom:12px;">
         勾选后即加入该组，取消勾选即移出。移出后该用户不能再购买/续费本组专属套餐，但<b>已购买的套餐继续有效到期</b>。
       </p>
-      <n-select
+      <MenuSelect
         v-model:value="memberIDs"
         :options="userOptions"
         :loading="searching"
@@ -78,10 +78,11 @@
 </template>
 
 <script setup lang="ts">
+import MenuSelect from '@/components/MenuSelect.vue'
 import { ref, reactive, computed, onMounted } from 'vue'
 import {
   NSpin, NButton, NModal, NForm, NFormItem, NInput, NInputNumber,
-  NSelect, NTag, NEmpty, useMessage, useDialog
+  NTag, NEmpty, useMessage, useDialog
 } from 'naive-ui'
 import { apiList, apiPost, apiPut, apiDelete } from '@/api'
 

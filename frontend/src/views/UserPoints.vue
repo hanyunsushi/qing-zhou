@@ -51,13 +51,13 @@
     <!-- ============ 筛选交互 ============ -->
     <div class="filters">
       <!-- 路由切换组件：积分收支筛选改变当前列表维度。 -->
-      <n-radio-group v-model:value="typeFilter" size="small" class="route-switch">
+      <n-radio-group v-model:value="typeFilter" size="small" class="route-switch" v-route-indicator>
         <n-radio-button value="all">全部</n-radio-button>
         <n-radio-button value="in">收入</n-radio-button>
         <n-radio-button value="out">支出</n-radio-button>
       </n-radio-group>
       <!-- 填写框 -->
-      <n-select v-model:value="typeSel" size="small" clearable placeholder="按类型筛选"
+      <MenuSelect v-model:value="typeSel" size="small" clearable placeholder="按类型筛选"
                 :options="typeOptions" style="width:170px;" />
       <n-input v-model:value="kw" size="small" clearable placeholder="搜索备注" style="width:170px;" />
       <span class="spacer" />
@@ -91,7 +91,7 @@
             <span>{{ txs.length ? '当前筛选组合未命中记录，可清除条件查看全部明细。' : '充值、赠送、购买与退款都会在这里保留余额快照。' }}</span>
             <!-- 标准默认弧边按钮：添加与清除筛选共用普通按钮合同，仅圆角为18px。 -->
             <n-button class="default-arc-button" v-if="txs.length" size="small" @click="resetFilters">清除筛选</n-button>
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button v-else size="small" @click="router.push('/shop')">查看订阅套餐</n-button>
           </div>
         </template>
@@ -101,9 +101,11 @@
 </template>
 
 <script setup lang="ts">
+import { vRouteIndicator } from '@/utils/route-indicator'
+import MenuSelect from '@/components/MenuSelect.vue'
 import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
-import { NCard, NSpin, NEmpty, NButton, NRadioGroup, NRadioButton, NSelect, NInput } from 'naive-ui'
+import { NCard, NSpin, NEmpty, NButton, NRadioGroup, NRadioButton, NInput } from 'naive-ui'
 import * as echarts from '@/utils/echarts'
 import { useAuthStore } from '@/stores/auth'
 import { apiGet } from '@/api'

@@ -11,10 +11,10 @@
           <template #icon><InterfaceIcon name="inventory" /></template>
           控制台
         </n-button>
-        <!-- 普通按钮：复用控制台“订阅管理”的尺寸、文字和中性 ring。 -->
+        <!-- 普通按钮：复用控制台“订阅管理”的尺寸与弧边灰底纯文本样式。 -->
         <n-button size="small" secondary class="action-button action-button--normal" @click="router.push('/orders')">订单记录</n-button>
-        <!-- 强调按钮：复用控制台“去商城”的蓝色与提亮悬浮状态。 -->
-        <n-button size="small" type="primary" class="action-button action-button--emphasis" @click="router.push('/shop')">去商城</n-button>
+        <!-- 强调按钮：复用控制台“去商城”的黑底与提亮悬浮状态。 -->
+        <n-button size="small" type="primary" class="action-button action-button--emphasis action-button--emphasis-black" @click="router.push('/shop')">去商城</n-button>
       </n-space>
     </div>
 
@@ -41,7 +41,7 @@
         <div class="routing-choice-label">原生配置代理范围</div>
         <!-- 下拉选择菜单：原生配置代理范围使用与顶栏菜单一致的选项悬浮圆角。 -->
         <!-- 下拉选择菜单：弹层复用全局顶栏菜单合同；触发按钮保持原有尺寸与样式。 -->
-        <n-select v-model:value="routingProfile" :options="routingProfileOptions" size="small" class="routing-choice-select" />
+        <MenuSelect v-model:value="routingProfile" :options="routingProfileOptions" size="small" class="routing-choice-select" />
         <div class="routing-choice-note">{{ routingProfileNote }}</div>
       </div>
       <!-- 复制栏：地址与复制按钮等高相连；按钮悬浮/按下只变色，无扩圈或位移，键盘焦点独立可见。 -->
@@ -62,31 +62,31 @@
              picks its output from the client's User-Agent, which silently hands
              YAML to anything whose UA contains "clash". This button is for
              v2rayN / NekoBox / Shadowrocket, so it must pin the link list. -->
-        <n-tooltip :show-arrow="false" trigger="hover">
+        <HelpTooltip>
           <template #trigger>
             <n-button size="small" secondary @click="copy(base64SubscriptionURL)">通用 / v2rayN</n-button>
           </template>
           通用格式只包含节点，代理范围由客户端本地规则决定
-        </n-tooltip>
-        <!-- 高亮弧边按钮：固定使用实心 Apple 蓝，悬浮/聚焦时变亮。 -->
+        </HelpTooltip>
+        <!-- 高亮弧边按钮：固定使用实心黑底，悬浮/聚焦时变亮。 -->
         <n-button size="small" type="primary" class="highlight-arc-button" @click="showQr=!showQr">{{ showQr?'隐藏':'显示' }}二维码</n-button>
       </div>
       <div class="sub-action-row safety">
         <span class="sub-action-label">安全操作</span>
         <!-- 两个按钮代价完全不同，分开呈现：换地址是纯面板操作、立即生效、不影响
              任何人；换凭据要同步到每个节点才生效，因此默认禁用 + 30 天冷却。 -->
-        <!-- 高亮弧边按钮：复用实心Apple蓝与提亮交互，订阅地址变更风险保留在原确认流程。 -->
+        <!-- 高亮弧边按钮：复用实心黑底与提亮交互，订阅地址变更风险保留在原确认流程。 -->
         <n-button size="small" type="primary" class="highlight-arc-button" @click="handleResetSub">更换订阅地址</n-button>
         <!-- 禁用与否跟随后端开关，不写死：后端本来就要校验 node_creds_reset_enabled，
              按钮读同一个值才不会出现「管理员开了但按钮还是灰的」。 -->
-        <n-tooltip :show-arrow="false" trigger="hover" :disabled="credsResetEnabled">
+        <HelpTooltip :focusable="!credsResetEnabled" :disabled="credsResetEnabled">
           <template #trigger>
-            <!-- 高亮弧边按钮：凭据重置属于风险主动作，使用蓝色语义；禁用由管理员开关控制。 -->
+            <!-- 高亮弧边按钮：凭据重置属于风险主动作，使用黑底；禁用由管理员开关控制。 -->
             <n-button size="small" type="primary" class="highlight-arc-button" :disabled="!credsResetEnabled" :loading="resettingCreds"
                       @click="handleResetNodeCreds">重置节点凭据</n-button>
           </template>
           该功能暂时禁用，有需要请联系管理员
-        </n-tooltip>
+        </HelpTooltip>
       </div>
       <div class="sub-security-note">
         订阅地址泄露时用「更换订阅地址」：旧地址立即失效，无需重启节点。
@@ -190,11 +190,11 @@
           <n-tag v-else-if="acct.idle" type="warning" size="small" bordered>暂不通用</n-tag>
           <n-tag v-else type="info" size="small" bordered>所有节点通用</n-tag>
           <span style="flex:1;"></span>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button size="tiny" @click="openEditProxy({ ...acct, account: true, custom: true })">编辑账号</n-button>
         </div>
-        <div class="pxrow"><span class="pxk">用户名</span><div class="pxv"><n-input-group class="copy-field"><n-input :value="acct.username" readonly size="small" /><!-- 复制栏：两侧等高，复制按钮悬浮/按下仅变色，固定边线无位移。 --><n-button size="small" @click="copy(acct.username)">复制</n-button></n-input-group></div></div>
-        <div class="pxrow"><span class="pxk">密码</span><div class="pxv"><n-input-group class="copy-field"><n-input :value="acct.password" type="password" show-password-on="click" readonly size="small" /><!-- 复制栏：两侧等高，复制按钮悬浮/按下仅变色，固定边线无位移。 --><n-button size="small" @click="copy(acct.password)">复制</n-button></n-input-group></div></div>
+        <div class="pxrow"><span class="pxk">用户名</span><div class="pxv"><n-input-group class="copy-field"><n-input :value="acct.username" readonly size="small" /><!-- 复制栏：两侧等高，复制按钮悬浮/按下仅变色，无位移。 --><n-button size="small" @click="copy(acct.username)">复制</n-button></n-input-group></div></div>
+        <div class="pxrow"><span class="pxk">密码</span><div class="pxv"><n-input-group class="copy-field"><n-input :value="acct.password" type="password" show-password-on="click" readonly size="small" /><!-- 复制栏：两侧等高，复制按钮悬浮/按下仅变色，无位移。 --><n-button size="small" @click="copy(acct.password)">复制</n-button></n-input-group></div></div>
         <div class="pxrow"><span class="pxk">有效期</span><span style="font-size:12px;color:var(--text-2);flex:1;">{{ acct.expires_at ? fmtDate(acct.expires_at) : '永久' }}</span></div>
         <div class="px-hint">
           <template v-if="acct.expired">已过期，下面的节点暂时改用各自套餐的账号。点「编辑账号」续期即可恢复通用。</template>
@@ -237,8 +237,8 @@
         <div v-if="!p.custom" class="px-hint">系统默认账号，建议点「详情 → 编辑账号」自设</div>
         <div v-if="expandedProxies.includes(p.tag)" class="px-detail">
           <div class="pxrow"><span class="pxk">类型</span><span style="font-size:13px;">{{ p.tls ? 'HTTPS' : 'HTTP / SOCKS5' }}</span></div>
-          <div class="pxrow"><span class="pxk">地址</span><div class="pxv"><n-input-group class="copy-field"><n-input :value="p.host" readonly size="small" /><!-- 复制栏：两侧等高，复制按钮悬浮/按下仅变色，固定边线无位移。 --><n-button size="small" @click="copy(p.host)">复制</n-button></n-input-group></div></div>
-          <div class="pxrow"><span class="pxk">端口</span><div class="pxv"><n-input-group class="copy-field"><n-input :value="String(p.port)" readonly size="small" /><!-- 复制栏：两侧等高，复制按钮悬浮/按下仅变色，固定边线无位移。 --><n-button size="small" @click="copy(String(p.port))">复制</n-button></n-input-group></div></div>
+          <div class="pxrow"><span class="pxk">地址</span><div class="pxv"><n-input-group class="copy-field"><n-input :value="p.host" readonly size="small" /><!-- 复制栏：两侧等高，复制按钮悬浮/按下仅变色，无位移。 --><n-button size="small" @click="copy(p.host)">复制</n-button></n-input-group></div></div>
+          <div class="pxrow"><span class="pxk">端口</span><div class="pxv"><n-input-group class="copy-field"><n-input :value="String(p.port)" readonly size="small" /><!-- 复制栏：两侧等高，复制按钮悬浮/按下仅变色，无位移。 --><n-button size="small" @click="copy(String(p.port))">复制</n-button></n-input-group></div></div>
           <!-- 两套账号在这个节点上都能登录，所以两套都列出来。通用账号只用一行指
                回上面——它每个节点都一样，逐个节点再抄一遍反而像「一节点一套」；套
                餐账号则必须逐项列全，它是这个节点独有的，不列就等于没有。 -->
@@ -251,11 +251,11 @@
               <span class="px-name">套餐账号<template v-if="p.plan.name"> · {{ p.plan.name }}</template></span>
               <n-tag v-if="p.plan.expired" type="error" size="small" bordered>已过期</n-tag>
               <span style="flex:1;"></span>
-              <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+              <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
               <n-button size="tiny" @click="openEditProxy(p.plan)">编辑账号</n-button>
             </div>
-            <div class="pxrow"><span class="pxk">用户名</span><div class="pxv"><n-input-group class="copy-field"><n-input :value="p.plan.username" readonly size="small" /><!-- 复制栏：两侧等高，复制按钮悬浮/按下仅变色，固定边线无位移。 --><n-button size="small" @click="copy(p.plan.username)">复制</n-button></n-input-group></div></div>
-            <div class="pxrow"><span class="pxk">密码</span><div class="pxv"><n-input-group class="copy-field"><n-input :value="p.plan.password" type="password" show-password-on="click" readonly size="small" /><!-- 复制栏：两侧等高，复制按钮悬浮/按下仅变色，固定边线无位移。 --><n-button size="small" @click="copy(p.plan.password)">复制</n-button></n-input-group></div></div>
+            <div class="pxrow"><span class="pxk">用户名</span><div class="pxv"><n-input-group class="copy-field"><n-input :value="p.plan.username" readonly size="small" /><!-- 复制栏：两侧等高，复制按钮悬浮/按下仅变色，无位移。 --><n-button size="small" @click="copy(p.plan.username)">复制</n-button></n-input-group></div></div>
+            <div class="pxrow"><span class="pxk">密码</span><div class="pxv"><n-input-group class="copy-field"><n-input :value="p.plan.password" type="password" show-password-on="click" readonly size="small" /><!-- 复制栏：两侧等高，复制按钮悬浮/按下仅变色，无位移。 --><n-button size="small" @click="copy(p.plan.password)">复制</n-button></n-input-group></div></div>
             <div class="pxrow">
               <span class="pxk">有效期</span>
               <span class="pxsub">{{ p.plan.expires_at ? fmtDate(p.plan.expires_at) : '永久' }}</span>
@@ -314,7 +314,7 @@
         <n-form-item label="密码">
           <n-input-group>
             <n-input v-model:value="editForm.password" type="password" show-password-on="click" placeholder="6-128 位" />
-            <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
             <n-button @click="genProxyPassword">生成32位</n-button>
           </n-input-group>
         </n-form-item>
@@ -340,13 +340,13 @@
         <div class="nodes-toolbar">
           <n-input v-model:value="search" class="nodes-search" placeholder="搜索节点 / 线路" size="small" clearable />
           <!-- 下拉选择菜单：协议筛选弹层复用顶栏菜单合同，触发选择器保持原样。 -->
-          <n-select v-model:value="protoFilter" class="nodes-protocol" :options="protoOptions" placeholder="协议" size="small" clearable />
+          <MenuSelect v-model:value="protoFilter" class="nodes-protocol" :options="protoOptions" placeholder="协议" size="small" clearable />
           <div class="nodes-actions">
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button size="small" @click="handlePing" :loading="pinging">测速</n-button>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button size="small" @click="handleToggleAll(true)">全启用</n-button>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button size="small" @click="handleToggleAll(false)">全禁用</n-button>
           </div>
         </div>
@@ -399,9 +399,11 @@
 </template>
 
 <script setup lang="ts">
+import MenuSelect from '@/components/MenuSelect.vue'
+import HelpTooltip from '@/components/HelpTooltip.vue'
 import { ref, computed, onMounted, h, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
-import { NCard, NInput, NInputGroup, NButton, NDataTable, NTag, NTooltip, NSelect, NSpace, NModal, NForm, NFormItem, NSwitch, NCheckbox, NDatePicker, NProgress, NIcon, NEmpty, useMessage, useDialog } from 'naive-ui'
+import { NCard, NInput, NInputGroup, NButton, NDataTable, NTag, NSpace, NModal, NForm, NFormItem, NSwitch, NCheckbox, NDatePicker, NProgress, NIcon, NEmpty, useMessage, useDialog } from 'naive-ui'
 import InterfaceIcon from '@/components/InterfaceIcon.vue'
 import { apiGet, apiList, apiPost, apiPut } from '@/api'
 import { useAuthStore } from '@/stores/auth'
@@ -721,7 +723,7 @@ function latencyColor(ms: number) {
 // 一段链路的胶囊。这些 vnode 由 n-data-table 渲染，拿不到本组件 scoped 样式的
 // 属性标记，所以类名走文件末尾那个非 scoped 的 style 块。
 function hopChip(kind: string, name: string, proto?: string, loc?: string) {
-  return h('span', { class: 'qz-hop qz-hop-' + kind, title: loc || undefined }, [
+  return h('span', { class: 'qz-hop qz-hop-' + kind, 'data-qz-hint': loc || undefined }, [
     h('b', null, name),
     proto ? h('span', { class: 'qz-hop-proto' }, proto.toUpperCase()) : null,
   ])
@@ -751,7 +753,7 @@ function renderTopo(r: any) {
     kids.push(h('span', { class: 'qz-arrow' }, '→'))
   }
   kids.push(h('span', { class: 'qz-hop qz-hop-inet' }, '🌐 互联网'))
-  return h('div', { class: 'qz-topo', title: r.name || '' }, kids)
+  return h('div', { class: 'qz-topo', 'data-qz-hint': r.name || '' }, kids)
 }
 
 const nodeCols = [
@@ -975,7 +977,7 @@ onMounted(async () => {
 .pl-stripe { height: 6px; border: 1px dashed var(--border-strong); border-radius: 3px; background: var(--bg-soft); }
 .pl-more { margin: -2px 0 8px; color: var(--text-3); }
 /* 通用账号是这张卡片里唯一要抄走的东西，加一道左边线把它和下面的节点行分开 */
-.px-acct { margin-bottom: 10px; padding: 10px 12px; background: var(--bg-soft); border-radius: var(--r); border-left: 3px solid var(--accent); }
+.px-acct { margin-bottom: 10px; padding: 10px 12px; background: var(--bg-soft); border-radius: var(--r); border-left: 3px solid var(--control-ink); }
 .px-acct .pxrow { margin-top: 8px; }
 /* 节点详情里的套餐账号：缩进一块，读起来是「这个节点还有另一套账号」而不是又一
    组并列字段 */

@@ -9,7 +9,7 @@ function sidebarIcon(name: InterfaceSymbolName) {
   return { icon: () => h(InterfaceIcon, { name }), sidebarSymbol: pair.name, sidebarSelectedSymbol: pair.filledName }
 }
 function groupLabel(text: string) {
-  return () => h('span', { class: 'menu-group-label', title: text }, [
+  return () => h('span', { class: 'menu-group-label', 'data-qz-hint': text }, [
     h('i', { class: 'menu-group-dot', 'aria-hidden': 'true' }),
     h('span', { class: 'menu-group-text' }, text),
   ])

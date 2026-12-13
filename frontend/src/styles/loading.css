@@ -56,7 +56,7 @@
   top: 50dvh;
   left: 50%;
   z-index: 10000;
-  color: var(--accent);
+  color: var(--control-ink);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }

@@ -7,7 +7,7 @@
       </div>
       <div class="page-actions">
         <!-- 强调按钮：页面级主操作统一复用强调按钮合同。 -->
-        <n-button type="primary" size="large" class="action-button action-button--emphasis" @click="openCreate">
+        <n-button type="primary" size="large" class="action-button action-button--emphasis action-button--emphasis-black" @click="openCreate">
           <template #icon><InterfaceIcon name="add" /></template>
           新建文档
         </n-button>
@@ -72,7 +72,7 @@
       <n-spin :show="loading">
         <div v-if="filteredDocs.length" class="document-list">
           <article v-for="d in filteredDocs" :key="d.id" class="document-row">
-            <div class="order-badge" :title="`展示顺序 ${d.sort_order ?? 0}`">
+            <div class="order-badge" :data-qz-hint="`展示顺序 ${d.sort_order ?? 0}`">
               <span>顺序</span>
               <strong>{{ d.sort_order ?? 0 }}</strong>
             </div>
@@ -169,12 +169,12 @@
 
       <div class="md-toolbar">
         <div class="format-actions" aria-label="Markdown 格式工具">
-          <button v-for="btn in toolbar" :key="btn.label" type="button" @click="insertMd(btn)" :title="btn.label">{{ btn.icon }}</button>
+          <button v-for="btn in toolbar" :key="btn.label" type="button" class="text-action" @click="insertMd(btn)" :data-qz-hint="btn.label" :aria-label="btn.label">{{ btn.icon }}</button>
         </div>
         <div class="editor-modes" aria-label="编辑器视图">
-          <button type="button" @click="editorMode='write'" :class="{on:editorMode==='write'}">编辑</button>
-          <button type="button" @click="editorMode='split'" :class="{on:editorMode==='split'}">分栏</button>
-          <button type="button" @click="editorMode='preview'" :class="{on:editorMode==='preview'}">预览</button>
+          <button type="button" class="text-action" :aria-pressed="editorMode==='write'" @click="editorMode='write'" :class="{on:editorMode==='write'}">编辑</button>
+          <button type="button" class="text-action" :aria-pressed="editorMode==='split'" @click="editorMode='split'" :class="{on:editorMode==='split'}">分栏</button>
+          <button type="button" class="text-action" :aria-pressed="editorMode==='preview'" @click="editorMode='preview'" :class="{on:editorMode==='preview'}">预览</button>
         </div>
       </div>
 
@@ -194,7 +194,7 @@
       <div class="editor-footer">
         <span>保存后将同步更新用户端帮助中心</span>
         <div>
-          <!-- 标准默认弧边按钮：使用32px中性描边与18px圆角；业务事件、加载和禁用条件保持原定义。 -->
+          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
           <n-button @click="showForm = false">取消</n-button>
           <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
           <n-button type="primary" class="highlight-arc-button" :loading="saving" @click="handleSave">
@@ -483,11 +483,12 @@ onUnmounted(() => window.removeEventListener('resize', syncStatusIndicator))
 
 .md-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px; border: 1px solid var(--border); border-bottom: none; border-radius: 10px 10px 0 0; background: var(--bg-soft); }
 .format-actions, .editor-modes { display: flex; align-items: center; gap: 3px; }
-.md-toolbar button { min-width: 29px; height: 28px; padding: 0 7px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text-2); font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1; cursor: pointer; }
-.md-toolbar button:hover { border-color: var(--border); background: var(--card); color: var(--text); }
+/* 纯文本按钮：工具栏使用灰底悬浮面，编辑模式选中时保留中性底。 */
+.md-toolbar { flex-wrap: wrap; }
+.md-toolbar button { min-width: var(--button-height); padding-inline: 7px; }
 .editor-modes { padding-left: 7px; border-left: 1px solid var(--border); }
-.editor-modes button { min-width: 42px; font-weight: 500; }
-.md-toolbar button.on { border-color: color-mix(in srgb, var(--accent) 24%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); font-weight: 650; }
+.editor-modes button { min-width: 44px; }
+.md-toolbar button.on { background: var(--card-hover); color: var(--control-ink); font-weight: 600; }
 .editor-body { display: flex; min-height: 390px; border: 1px solid var(--border); border-radius: 0 0 10px 10px; overflow: hidden; }
 .editor-body.write .editor-ta, .editor-body.preview .editor-pv { flex: 1; }
 .editor-body.split .editor-ta, .editor-body.split .editor-pv { flex: 1 1 50%; width: 50%; }

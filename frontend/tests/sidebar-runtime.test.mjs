@@ -17,7 +17,9 @@ function setup(props={}) {
 }
 test('actual desktop and mobile navigation use the source motion bridge with runtime dependencies',()=>{
  const layout=read('src/components/DashboardLayout.vue'),pkg=JSON.parse(read('package.json'))
- assert.equal((layout.match(/<KreeperSidebarMenu v-else/g)||[]).length,2)
+ assert.equal((layout.match(/<KreeperSidebarMenu /g)||[]).length,2)
+ assert.match(layout,/<KreeperSidebarMenu v-else animate-on-mount /)
+ assert.match(layout,/:footer-label-target="sidebarFooterLabelTarget"/)
  assert.doesNotMatch(layout,/<n-menu\b|projectKey=|:projects=/)
  assert.match(layout,/:collapsed="sidebarCollapsed"[\s\S]*:expanded-keys="sidebarExpandedKeys"/)
  assert.match(layout,/:default-expanded-keys="defaultExpandedKeys" @update:value="goAndClose"/)

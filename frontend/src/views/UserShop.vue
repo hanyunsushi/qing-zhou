@@ -26,7 +26,7 @@
           <div v-for="pkg in activeFolderPackages" :id="`shop-package-${pkg.id}`" :key="pkg.id" class="shop-card" :class="{ dim: !canAfford(pkg) }">
         <div class="sc-head">
           <div class="sc-name">{{ pkg.name }}</div>
-          <!-- 区分-信息牌：订阅计划类型使用 Apple 蓝信息语义，不表达成功状态。 -->
+          <!-- 区分-信息牌：订阅计划类型使用中性信息牌，不表达成功状态。 -->
           <span class="sc-badge" :class="typeMeta(pkg.type).cls">{{ typeMeta(pkg.type).label }}</span>
         </div>
 
@@ -41,7 +41,7 @@
         <!-- 多时长套餐：选哪档，下面的规格和价格就跟着变 -->
         <div v-if="pkg.options?.length > 1" class="sc-durations">
           <button v-for="o in pkg.options" :key="o.days" type="button" class="sc-dur"
-                  :class="{ on: chosenDays[pkg.id] === o.days }"
+                  :aria-pressed="chosenDays[pkg.id] === o.days" :class="{ on: chosenDays[pkg.id] === o.days }"
                   @click="chosenDays[pkg.id] = o.days">
             <span class="d">{{ o.days }} 天</span>
             <span class="p">{{ o.price_points }} 积分 · 每日 Edge {{ o.edge_request_limit ? Number(o.edge_request_limit).toLocaleString() + ' 次' : '不限' }}</span>
@@ -225,7 +225,7 @@ function handleBuy(pkg: any) {
   const content = queue
     ? `确定花费 ${opt.price_points} 积分购买${what}？\n同一续期组已有套餐正在使用，本次购买将排队，在当前份用完或到期后自动启用（有效期届时才开始计算）。`
     : `确定花费 ${opt.price_points} 积分购买${what}？\n购买成功后立即生效，有效期从购买成功时开始计算；只有同一续期组已有套餐时才会排队。`
-  // 标准默认弧边按钮 / 高亮弧边按钮：取消复用共享Dialog中性弧边，确定使用统一高亮弧边，购买风险说明保留。
+  // 纯文本按钮 / 高亮弧边按钮：取消复用共享Dialog弧边灰底纯文本，确定使用统一高亮弧边，购买风险说明保留。
   dialog.warning({
     // 高亮弧边按钮：确认主动作复用统一样式，弹窗风险说明和业务回调保持。
     positiveButtonProps: { type: 'primary' }, title: '确认购买', content, positiveText: '确定', negativeText: '取消',
@@ -361,7 +361,7 @@ onMounted(async () => {
   transition: border-color .15s ease, background .15s ease, color .15s ease;
 }
 .sc-dur:hover { border-color: #c9c9c9; }
-.sc-dur.on { border-color: var(--accent-strong); color: var(--text); background: #f6f9f7; }
+.sc-dur.on { border-color: var(--control-ink); color: var(--text); background: var(--card-hover); }
 .sc-dur .d { font-size: 13px; font-weight: 650; }
 .sc-dur .p { font-size: 12px; color: var(--text-3); }
 .sc-dur.on .p { color: var(--text-2); }
@@ -374,7 +374,7 @@ onMounted(async () => {
   padding: 2px 5px;
   border-radius: var(--r);
   color: #fff;
-  background: var(--accent-strong);
+  background: var(--control-ink);
 }
 @media (max-width: 560px) {
   .shop-head { align-items:stretch; flex-direction:column; }
@@ -400,7 +400,7 @@ onMounted(async () => {
 
 .sc-foot { margin-top: 16px; }
 .sc-price { display: flex; align-items: baseline; gap: 6px; }
-.sc-points { font-size: 24px; font-weight: 740; color: var(--accent-strong); letter-spacing: 0; }
+.sc-points { font-size: 24px; font-weight: 740; color: var(--control-ink); letter-spacing: 0; }
 .sc-unit { font-size: 13px; color: var(--text-2); }
 .sc-yuan { font-size: 12px; color: var(--text-3); margin-top: 2px; }
 .sc-stock { font-size: 11px; color: var(--text-3); margin-top: 6px; }
