@@ -1,6 +1,6 @@
 ---
 title: QingZhou Fork Wiki
-updated: 2026-11-12
+updated: 2026-12-13
 ---
 
 [Project Authority](../agent.md)
@@ -14,7 +14,7 @@ updated: 2026-11-12
 - [Console Microfrontend](modules/console-microfrontend.md) - Independent Console ESM adapter and embedded lifecycle.
 - [Official Usage](modules/official-usage.md) - direct OCI and Cloudflare provider adapters.
 - [Subscription Auto Renewal](modules/subscription-auto-renew.md) - queued-plan renewal and charging rules.
-- [kreeper第一设计系统](modules/kreeper-first-design-system.md) - QingZhou integration boundary; complete spec, sources and reusable assets live in the unified skill.
+- [kreeper第一设计系统](modules/kreeper-first-design-system.md) - Proxy 的按钮、浮层、独立站侧栏和安装版视口。
 
 # APIs
 - [Admin Site Settings](apis/admin-settings.md) - public branding configuration and validation boundary.
@@ -25,7 +25,7 @@ updated: 2026-11-12
 - [Edge Usage Callback](apis/edge-usage.md) - authenticated, idempotent EdgeTunnel request batches.
 
 # Guides
-- [Validation](guides/validation.md) - local verification commands.
+- [Validation](guides/validation.md) - 双入口页面回归、构建核验。
 - [Deployment and Artifact Retention](guides/deployment.md) - host-service rollout, Docker rollback images, and safe cleanup.
 
 - [发布、备份与保留合同](guides/operations-retention.md)

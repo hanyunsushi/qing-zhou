@@ -1,6 +1,6 @@
 ---
 title: kreeper第一设计系统 — QingZhou 集成
-updated: 2026-10-29
+updated: 2026-12-13
 ---
 
 ## 当前前端接入合同
@@ -9,8 +9,8 @@ updated: 2026-10-29
 
 应用按完整设计系统的按钮、表单、SVG和Apple语义色合同接入；本节覆盖下方历史发布段落中的旧色值、400ms内光、方形复选框和Lucide刷新描述。运行入口仍为 `frontend/src/styles/global.css`、`App.vue` 的 Naive theme，以及组件 scoped 样式。
 
-- 普通/默认弧边为白色实体常态、text-2、1px中性ring，300ms灰色高亮；强调按钮使用蓝色提亮和1→2px外ring，高亮弧边保持固定边界。复制栏仅变色，键盘焦点独立；不再使用共享内光。UserDashboard的引导动作同步灰色高亮。
-- `status-colors.ts` 与CSS/Naive theme共用Apple原色；状态前景不另加深，柔和底为15%同色。头像保留六类和用户名稳定分配，采用12%柔和底；管理员为浅蓝身份牌，本机/远程仍为中性身份牌。套餐类型/专属资格使用信息语义，不能表达成功或告警。
+- 普通操作与套餐上下架使用灰底悬浮文字按钮。创建、购买等页面主操作采用黑底白字的 8px 强调按钮，悬浮提亮，保留 1px 外环。显式蓝底强调保留 1→2px 外环。弧边确认使用黑底白字和原 18px 圆角，主色复制按钮保留拼接形状，删除仍使用红字。
+- `status-colors.ts` 与CSS/Naive theme共用Apple原色；成功、警告和错误前景不另加深，柔和底为15%同色。普通信息使用 #383838 和 #ededed。头像保留六类和用户名稳定分配，采用12%柔和底；管理员为中性信息牌，本机/远程仍为中性身份牌。套餐类型/专属资格使用信息语义，不能表达成功或告警。
 - Checkbox复用16px圆点与白点外观，保留原多选/取消/半选、ARIA与Space。按压合成 `translateY(-50%) scale(.95)` 保持中心；半选保留白色短横。Radio、原生Naive内部图形、日期精度及草稿/提交行为保持。
 - `components/InterfaceIcon.vue`、`InterfaceIconReact.tsx`、`SidebarSymbol.tsx` 与 `utils/interface-symbols.ts` 按用户确认使用MIT Ionicons 5：47个语义映射、46组真实轮廓/实心配对。`reference/svg/ionicons.json`保存92个导出的原始viewBox、路径、stroke、基础形状及来源模块SHA256；许可见同目录THIRD_PARTY_NOTICES.md。悬停只变色，菜单/日期/侧栏的真实展开或选中才切Fill；静态摘要保持默认轮廓。方向箭头、品牌/提供者、点阵、数据图形及六点拖动柄沿各自专项。本项目公开发布采用经用户确认的MIT替代图形；SF资源与其渲染组件已从项目移除，其他项目和全局规范不由此自动变更。部署事实由项目权威维护。
 - 刷新为透明、无外框、Apple蓝Ionicons图形；真实loading切Fill，保留400/800ms旋转、禁用与低动态终态，coarse pointer命中44px。品牌原图去除附加投影。StatCard仅数值片段使用Courier Prime，单位及“不限/—”保持正文；AWS分类系列与四字族合同保持。
@@ -19,6 +19,26 @@ updated: 2026-10-29
 
 沿用既有中文分类，未新增视觉类型。原路由、身份/权限、API、数据模型、查询时区/精度、产品版本与Console Host菜单协议保持；新增接入组件不引入运行依赖。包内来源快照是历史参考，本轮不回写技能仓库或刷新其未审查哈希。验证与边界见[本地前端核对](../guides/validation.md#设计系统前端核对2026-10-29)。
 
+## Proxy 共享按钮和顶栏菜单
+
+公共页 `AppHeader` 与登录后 `DashboardLayout` 的顶栏操作使用黑字纯文本，悬浮与按下只切换前景。账户及公共页管理菜单的 Ionicons 保持轮廓，按钮实际激活后切换为 Apple 蓝实心图形。移动菜单跟随抽屉真实开关。独立站和 Console 挂载入口共用原有 Vue 组件和业务回调。
+
+`TopbarHoverMenu` 使用共享 `placeFloatingPanel` 定位。默认下方居中，按可视视口空间改为左右对齐、上翻或内部滚动。面板测量完成后才显示，动画只改变不透明度和内容可见区域，重定位时维持命中范围及首次展开方向。悬浮菜单通过 8px 命中桥连接触发器和面板，触屏通过点击进入，Esc 关闭并还原触发器焦点。
+
+## Proxy 表单、操作菜单和提示（2026-12-13）
+
+65 处表单选择、用户更多操作、挂出口和顶栏搜索建议使用 `MenuSelect.vue`。菜单、版本信息、`HelpTooltip.vue` 与列表的 `TextHints.vue` 通过 `FloatingPanel.vue` 调用同一定位函数。支持时进入浏览器顶层，回退时挂到独立站 body 或嵌入应用的样式作用域。长文提示用 `data-qz-hint`，按钮保留可访问名称。卡片标题、日期业务编辑器、对话框及内联导航各自保留原有交互。
+
+选择器保留原值类型、禁用、清空、键盘和输入法合成语义。固定落地按服务器分组，用户组搜索合并旧成员。超过 120 项时由 `OptionRows.vue` 使用可变行高虚拟列表。WebKit 点击按钮时显式聚焦触发器，Escape 优先收起浮层。普通分段选择由 `v-route-indicator` 在每组内部测量和销毁，独立与嵌入版都不再扫描整个文档。表格排序保留列头语义并支持键盘。
+
+开关、单复选、链接、焦点、日期、分页、帮助文档和设置导航使用中性色。普通信息文字 #383838、底色 #ededed，加载点阵使用中性色。蓝底强调与原 SVG 分别使用 `--emphasis-blue` 和 `--svg-accent`。品牌、头像色板、图表和状态各自独立。复制栏分为相连黑底主操作和间隔 8px 的灰底悬浮纯文本，普通和粗指针分别等高 32px、44px。
+
+## Proxy 独立站侧栏与视口
+
+`App.vue` 管理 `useShellViewport` 的生命周期。宽触屏保留 264px 或折叠后的 72px 常驻侧栏，顶栏与侧栏使用固定坐标。768px 及以下切为 300px 内容宽的抽屉。可视视口坐标排除正文滚动，忽略捏合缩放和旧方向宽度样本，安全区仅在安装版生效。侧栏底部取 12px 和剩余底部安全区中的较大值，普通菜单按实际滚动槽折算左右留白。窄屏抽屉每次挂载按原 Motion 父级错峰展开，桌面筛选无结果仍保留页脚文字的挂载目标。
+
+独立站侧栏的品牌链接与版本入口分开。当前版本来自 `/api/health`，未知时显示「—」。只有管理员打开面板或点击检查才调用 `/api/admin/update/check`，不触发更新。嵌入版沿用宿主的导航、版本与顶栏桥接，不修改宿主根节点的视口坐标。验证见[前端验证记录](../guides/validation.md#proxy-页面改造2026-12-13)。
+
 ## Native confirmation and shared feedback injection
 
 `App.vue` retains the native `NDialogProvider`; embedded mode passes its dedicated `runtimeStyleTarget` as `to`, just as the message provider does. `FeedbackProvider.vue` delegates all confirmation creation/lifecycle/Promise/false/focus/Escape/mask behavior to that native API and only supplies the default `positiveButtonProps.type='primary'`, preserving explicit overrides and `destroyAll`. It does not render confirmation dialogs through Headless UI.
@@ -26,6 +46,8 @@ updated: 2026-10-29
 Messages and `useNotification` share the top-right glass stack without `centered`. The notification adapter retains title/description/content/meta/action, close vetoes, entry/leave callbacks, automatic timers and hover pause. `FeedbackMessages.vue` forwards `afterEnter` from its surface so the notification entry callbacks actually run. `FeedbackSurface.vue` and `feedback-react.tsx` accept opt-in `fade-scale`; default `source` motion and reduced-motion handling remain unchanged. These five runtime files and `frontend/tests/feedback-provider.test.mjs` define this increment; canonical snapshots/patterns are maintained by the coordinating thread, not this checkout task.
 
 Classification stays within 提示信息/警告信息/组件绘制动画/高亮弧边按钮; no new style type, font role, AWS typography or chart rule. Verification and native deployment status belong to [Validation](../guides/validation.md#native-feedback-design-sync-2026-10-22) and [project authority](../../agent.md).
+
+> 下方为各次发布的历史记录。当前外观和交互以本文开头的接入合同及 Proxy 专节为准。
 
 ## Historical hover, material and placeholder synchronization (2026-10-21)
 
