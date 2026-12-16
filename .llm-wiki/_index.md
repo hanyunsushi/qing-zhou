@@ -25,6 +25,7 @@ updated: 2026-12-13
 - [Edge Usage Callback](apis/edge-usage.md) - authenticated, idempotent EdgeTunnel request batches.
 
 # Guides
+- [2026-12-16 控件与字体双端发布](guides/controls-release-20261216.md)
 - [Validation](guides/validation.md) - 双入口页面回归、构建核验。
 - [Deployment and Artifact Retention](guides/deployment.md) - host-service rollout, Docker rollback images, and safe cleanup.
 
