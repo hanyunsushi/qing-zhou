@@ -20,7 +20,7 @@ test('Cloudscape visual tokens keep the existing Vue component system', () => {
   assert.match(app, /primaryColor: '#000000'/)
   assert.match(app, /primaryColorHover: '#292929'/)
   assert.match(globalCss, /--ff-heading: "Fraunces", "Source Han Serif SC", serif;/)
-  assert.match(globalCss, /--ff-body: "Inter", "Resource Han Rounded CN", sans-serif;/)
+  assert.match(globalCss, /--ff-body: "Inter", "IBM Plex Sans SC", sans-serif;/)
   assert.match(globalCss, /--ff-mono: "Courier Prime"/)
   assert.match(globalCss, /--font-size-body: 14px;[\s\S]*?--line-height-body: 20px;/)
   assert.match(globalCss, /--r: 18px;[\s\S]*?--r-sm: 18px;[\s\S]*?--r-control: 18px;[\s\S]*?--r-overlay: 18px;[\s\S]*?--r-logo: 18px;[\s\S]*?--r-pill: 18px;/)
@@ -60,7 +60,7 @@ test('typography roles cover frontend local overrides and standalone HTML surfac
   const tutorial = readFileSync(new URL('../../演示教程/图文教程.html', import.meta.url), 'utf8')
   const animation = readFileSync(new URL('../../演示教程/产品演示动画.html', import.meta.url), 'utf8')
   for (const source of [resetPage, email, subInfo]) {
-    assert.match(source, /Inter.*Resource Han Rounded CN/)
+    assert.match(source, /Inter.*IBM Plex Sans SC/)
     assert.match(source, /font-size:14px|font-size: 14px/)
     assert.match(source, /letter-spacing:0|letter-spacing: 0/)
   }
@@ -203,10 +203,10 @@ test('dashboard and subscription actions share the same compact button contract'
   const globalCss = read('src/styles/global.css')
   assert.match(dashboard, /class="action-button action-button--normal"/)
   assert.match(dashboard, /class="action-button action-button--emphasis action-button--emphasis-black"/)
-  assert.match(subscription, /普通按钮：复用控制台“订阅管理”的尺寸与弧边灰底纯文本样式。[\s\S]*?class="action-button action-button--normal"[^>]*>订单记录/)
+  assert.match(subscription, /普通按钮：复用控制台“订阅管理”的尺寸与纯文本样式。[\s\S]*?class="action-button action-button--normal"[^>]*>订单记录/)
   assert.match(subscription, /强调按钮：复用控制台“去商城”的黑底与提亮悬浮状态。[\s\S]*?class="action-button action-button--emphasis action-button--emphasis-black"[^>]*>去商城/)
   assert.match(globalCss, /--button-height: 32px;[\s\S]*?--button-font-size: 13px;[\s\S]*?--button-line-height: 20px;[\s\S]*?--button-padding-inline: 10px;/)
-  assert.match(globalCss, /\.n-button\.action-button,[^{]*\{[\s\S]*?height: var\(--button-height\) !important;[\s\S]*?padding: 0 var\(--button-padding-inline\) !important;/)
+  assert.match(globalCss, /\.n-button \{[^}]*height: var\(--button-height\) !important;[\s\S]*?padding: 0 var\(--button-padding-inline\) !important;/)
   assert.match(globalCss, /\.n-button\.action-button--emphasis \{[^}]*--action-button-bg: var\(--emphasis-blue\);[^}]*--action-button-bg-hover: var\(--emphasis-blue-hover\);/)
   assert.match(globalCss, /\.n-button\.n-button--primary-type\.action-button--emphasis[^{}]*:is\(:hover, :active, :focus-visible, \.n-button--pressed\) \{[^}]*box-shadow:0 0 0 2px var\(--action-button-border-hover\) !important;/)
   assert.match(globalCss, /button:active:not\(:disabled\),\s*button\.n-button--pressed:not\(\.n-button--disabled\) \{ transform: none !important;/)
@@ -295,7 +295,7 @@ test('font assets are bundled for the global typography roles', () => {
   for (const path of [
     'public/fonts/brand/Fraunces-Variable.ttf',
     'public/fonts/source-han/SourceHanSerifCN-VF.woff2',
-    'public/fonts/brand/ResourceHanRoundedCN-Regular.woff2',
+    'public/fonts/ibm-plex-sans-sc/IBMPlexSansSC-Regular.woff2',
     'public/fonts/inter/Inter-Variable.ttf',
   ]) assert.ok(readFileSync(new URL(`../${path}`, import.meta.url)).length > 0, path)
 })
@@ -503,7 +503,7 @@ test('public and dashboard topbar navigation share the compact control geometry'
   assert.match(dashboardLayout, /TopbarHoverMenu[\s\S]*?<template #trigger="\{ activated \}">[\s\S]*?topbar-account-trigger[\s\S]*?<\/template>/)
   assert.match(dashboardLayout, /class="account-button dashboard-dropdown-trigger topbar-language-reference-trigger topbar-account-trigger topbar-hover-trigger"/)
   const globalCss = read('src/styles/global.css')
-  assert.match(globalCss, /\.n-button\.topbar-language-reference-trigger \{[\s\S]*?min-height: 32px !important;[\s\S]*?padding: 0 10px !important;[\s\S]*?border: 0 !important;[\s\S]*?border-radius: 12px !important;[\s\S]*?font-size: 13px !important;[\s\S]*?font-weight: 500 !important;[\s\S]*?line-height: 20px !important;/)
+  assert.match(globalCss, /\.n-button\.topbar-language-reference-trigger \{[\s\S]*?min-height: 32px !important;[\s\S]*?padding: 0 10px !important;[\s\S]*?border: 0 !important;[\s\S]*?border-radius: 12px !important;[\s\S]*?font-size: 13px !important;[\s\S]*?font-weight: 400 !important;[\s\S]*?line-height: 20px !important;/)
   assert.match(globalCss, /\.n-button\.topbar-language-reference-trigger > :is\(\.n-button__border, \.n-button__state-border\) \{\s*display: none !important;/)
   assert.doesNotMatch(globalCss, /neutral-hover-fill|topbar-language-reference-trigger::after/)
   assert.match(read('src/components/AppHeader.vue'), /class="app-header" :class="\[topbarTarget[^\n]+isScrolled[^\n]+openMenu !== null[^\n]+"/)
@@ -513,7 +513,7 @@ test('public and dashboard topbar navigation share the compact control geometry'
   assert.match(globalCss, /\.n-button\.topbar-language-reference-trigger \.n-button__content \{[\s\S]*?align-items: center !important;[\s\S]*?justify-content: center !important;/)
   assert.match(globalCss, /\.n-button\.topbar-account-trigger \{[\s\S]*?padding: 0 10px !important;/)
   assert.match(globalCss, /\.topbar-account-icon \{[\s\S]*?width: 18px;[\s\S]*?height: 18px;[\s\S]*?display: block;/)
-  assert.match(globalCss, /\.topbar-account-trigger \.account-name \{[\s\S]*?font-family: var\(--ff-body\) !important;[\s\S]*?font-size: 13px !important;[\s\S]*?font-weight: 500 !important;[\s\S]*?line-height: 20px !important;[\s\S]*?letter-spacing: 0 !important;/)
+  assert.match(globalCss, /\.topbar-account-trigger \.account-name \{[\s\S]*?font-family: var\(--ff-body\) !important;[\s\S]*?font-size: 13px !important;[\s\S]*?font-weight: 400 !important;[\s\S]*?line-height: 20px !important;[\s\S]*?letter-spacing: 0 !important;/)
   assert.doesNotMatch(dashboardLayout, /\.account-name \{[^}]*font-weight: 600/)
   assert.match(globalCss, /\.n-button\.topbar-language-reference-trigger \{[^}]*background: transparent !important;[^}]*color: #000 !important;/)
   assert.match(globalCss, /\.n-button\.topbar-language-reference-trigger \.n-button__icon \{ margin: 0 !important; \}/)

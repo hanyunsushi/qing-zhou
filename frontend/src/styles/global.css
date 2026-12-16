@@ -3,9 +3,11 @@
 @font-face { font-family: 'Fraunces'; src: url('/fonts/brand/Fraunces-Variable.ttf') format('truetype'); font-style: normal; font-weight: 400 900; font-display: swap; }
 @font-face { font-family: 'Source Han Serif SC'; src: url('/fonts/source-han/SourceHanSerifCN-VF.woff2') format('woff2'); font-style: normal; font-weight: 200 900; font-display: swap; }
 @font-face { font-family: 'Inter'; src: url('/fonts/inter/Inter-Variable.ttf') format('truetype'); font-style: normal; font-weight: 100 900; font-display: swap; }
-@font-face { font-family: 'Resource Han Rounded CN'; src: url('/fonts/brand/ResourceHanRoundedCN-Regular.woff2') format('woff2'); font-style: normal; font-weight: 200 449; font-display: swap; }
-@font-face { font-family: 'Resource Han Rounded CN'; src: url('/fonts/brand/ResourceHanRoundedCN-Medium.woff2') format('woff2'); font-style: normal; font-weight: 450 649; font-display: swap; }
-@font-face { font-family: 'Resource Han Rounded CN'; src: url('/fonts/brand/ResourceHanRoundedCN-Bold.woff2') format('woff2'); font-style: normal; font-weight: 650 900; font-display: swap; }
+/* 正文 / 按钮：中文依次使用 IBM Plex Sans SC 的四种静态字重。 */
+@font-face { font-family: 'IBM Plex Sans SC'; src: url('/fonts/ibm-plex-sans-sc/IBMPlexSansSC-Regular.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'IBM Plex Sans SC'; src: url('/fonts/ibm-plex-sans-sc/IBMPlexSansSC-Medium.woff2') format('woff2'); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: 'IBM Plex Sans SC'; src: url('/fonts/ibm-plex-sans-sc/IBMPlexSansSC-SemiBold.woff2') format('woff2'); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: 'IBM Plex Sans SC'; src: url('/fonts/ibm-plex-sans-sc/IBMPlexSansSC-Bold.woff2') format('woff2'); font-style: normal; font-weight: 700; font-display: swap; }
 
 /* 数字展示：等宽字体按Inter校准字面及升降部度量，混排共用基线；保留组件字号、行高和单位正文。 */
 @font-face { font-family: 'Courier Prime'; src: url('/fonts/courier-prime/CourierPrime-Regular.ttf') format('truetype'); font-style: normal; font-weight: 400; font-display: swap; size-adjust: 125.53%; ascent-override: 77.1728%; descent-override: 19.2154%; line-gap-override: 0%; }
@@ -79,6 +81,7 @@
   --app-header-height: 64px;
   /* 普通按钮 / 弧边按钮：各语义变体共用同组尺寸与文字基线。 */
   --button-surface: #ffffff;
+  --text-button-font-weight: 400;
   --button-height: 32px;
   --button-hover-duration: .3s;
   --button-hover-easing: ease;
@@ -99,7 +102,7 @@
   --r-pill: 18px;
   /* Active typography roles. Numeric content keeps the mono/tabular rule. */
   --ff-heading: "Fraunces", "Source Han Serif SC", serif;
-  --ff-body: "Inter", "Resource Han Rounded CN", sans-serif;
+  --ff-body: "Inter", "IBM Plex Sans SC", sans-serif;
   --ff: var(--ff-body);
   --ff-mono: "Courier Prime", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-size-body: 14px;
@@ -278,6 +281,12 @@ button, input, textarea, select { font-family: inherit; }
 }
 
 
+/* 普通按钮 / 纯文本按钮 / 强调按钮：默认 500，纯文本入口与其文字使用正文 400。 */
+:where(button, .n-button, .n-radio-button, .topbar-button),
+:where(button, .n-button, .n-radio-button, .topbar-button) :where(span, b, strong, small) {
+  font-weight: var(--button-font-weight, 500) !important;
+}
+
 .n-button {
   /* 普通按钮 / 高亮弧边按钮 / 删除按钮：原版悬浮反馈共用300ms ease进出，几何与颜色按各自分类。 */
   box-sizing: border-box;
@@ -286,7 +295,6 @@ button, input, textarea, select { font-family: inherit; }
   padding: 0 var(--button-padding-inline) !important;
   font-size: var(--button-font-size) !important;
   line-height: var(--button-line-height) !important;
-  font-weight: 500 !important;
   letter-spacing: 0;
   border-radius: var(--r-control) !important;
   --button-press-offset: 0px;
@@ -307,8 +315,8 @@ button, input, textarea, select { font-family: inherit; }
   box-shadow: none;
 }
 /* 纯文本按钮：串联落地等行内操作只显示黑字与灰色悬浮块。 */
-.n-button.n-button--primary-type.primary-quiet { background: transparent !important; color: var(--control-ink) !important; box-shadow: none; }
-.n-button.primary-quiet:not(:disabled):is(:hover, :active) { background: var(--card-hover) !important; color: var(--text-2) !important; }
+.n-button.n-button--primary-type.primary-quiet { --button-font-weight: 400; background: transparent !important; color: var(--control-ink) !important; box-shadow: none; }
+.n-button.primary-quiet:not(:disabled):is(:hover, :active) { background: transparent !important; color: var(--text-2) !important; }
 .n-button.n-button--primary-type:not(.n-button--secondary):not(.n-button--ghost):not(:where(.action-button--emphasis)):not(.primary-quiet):not(.n-button--disabled):not(:disabled):focus-visible { box-shadow: var(--focus-ring); }
 .n-button:not(.n-button--disabled):active { transform: none; }
 
@@ -345,53 +353,6 @@ button, input, textarea, select { font-family: inherit; }
   background: var(--accent-arc-hover) !important;
   border-color: var(--accent-arc-hover) !important;
 }
-/* 纯文本按钮 / 弧边灰底：沿用原操作尺寸，常态不绘制底色或装饰边框。 */
-.n-button.action-button,
-.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger, .copy-field > .n-button):is(.action-button--normal, :has(> .n-button__border), .n-dialog__action > .n-button--default-type)) {
-  min-height: var(--button-height) !important;
-  height: var(--button-height) !important;
-  padding: 0 var(--button-padding-inline) !important;
-  border: 0 !important;
-  font-size: var(--button-font-size);
-  font-weight: 500;
-  line-height: var(--button-line-height);
-  letter-spacing: 0;
-  transition: color var(--button-hover-duration) var(--button-hover-easing),
-    background-color var(--button-hover-duration) var(--button-hover-easing),
-    box-shadow var(--button-hover-duration) var(--button-hover-easing) !important;
-}
-.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger, .copy-field > .n-button):is(.action-button--normal, :has(> .n-button__border), .n-dialog__action > .n-button--default-type)) {
-  border-radius: var(--r-control) !important;
-  background: var(--text-button-surface, transparent) !important;
-  color: var(--text-button-color, var(--text-button-fg, #000)) !important;
-  box-shadow: none !important;
-}
-.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger, .copy-field > .n-button):is(.action-button--normal, :has(> .n-button__border), .n-dialog__action > .n-button--default-type)) > :is(.n-button__border, .n-button__state-border) {
-  display: none !important;
-}
-.n-button.n-button--error-type:where(:not(.delete-button, .copy-field > .n-button):has(> .n-button__border)) {
-  --text-button-fg: var(--danger);
-  --text-button-hover-fg: var(--danger);
-}
-.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger, .copy-field > .n-button):is(.action-button--normal, :has(> .n-button__border), .n-dialog__action > .n-button--default-type)):not(:disabled, .n-button--disabled):is(:active, .n-button--pressed) {
-  --text-button-color: var(--text-button-hover-fg, var(--text-2));
-  --text-button-surface: var(--card-hover);
-}
-@media (hover: hover) {
-  .n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger, .copy-field > .n-button):is(.action-button--normal, :has(> .n-button__border), .n-dialog__action > .n-button--default-type)):not(:disabled, .n-button--disabled):hover {
-    --text-button-color: var(--text-button-hover-fg, var(--text-2));
-    --text-button-surface: var(--card-hover);
-  }
-}
-.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger, .copy-field > .n-button):is(.action-button--normal, :has(> .n-button__border), .n-dialog__action > .n-button--default-type)):not(:disabled, .n-button--disabled):focus-visible {
-  outline: 2px solid var(--control-ink);
-  outline-offset: 2px;
-}
-.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger, .copy-field > .n-button):is(.action-button--normal, :has(> .n-button__border), .n-dialog__action > .n-button--default-type)):is(:disabled, .n-button--disabled) {
-  --text-button-color: var(--text-button-hover-fg, var(--text-2));
-  opacity: .45;
-}
-/* 强调按钮 / 悬浮效果：原蓝色提亮与1→2px外ring共用300ms ease进出，不叠加白色内光、不改变布局。 */
 .n-button.action-button--emphasis { border-radius: 8px !important; --action-button-bg: var(--emphasis-blue); --action-button-fg: #fff; --action-button-border: var(--emphasis-blue); --action-button-bg-hover: var(--emphasis-blue-hover); --action-button-border-hover: var(--emphasis-blue-hover); --n-border: 0 solid transparent !important; --n-border-hover: 0 solid transparent !important; --n-border-focus: 0 solid transparent !important; --n-border-pressed: 0 solid transparent !important; background:var(--action-button-bg) !important; color:var(--action-button-fg) !important; box-shadow:0 0 0 1px var(--action-button-border) !important; }
 .n-button.n-button--primary-type.action-button--emphasis { transition: background-color var(--button-hover-duration) var(--button-hover-easing), box-shadow var(--button-hover-duration) var(--button-hover-easing), opacity .2s ease !important; }
 .n-button.n-button--primary-type.action-button--emphasis:not(.n-button--secondary):not(.n-button--ghost):not(.n-button--disabled):not(:disabled):is(:hover, :active, :focus-visible, .n-button--pressed) { background:var(--action-button-bg-hover) !important; color:var(--action-button-fg) !important; box-shadow:0 0 0 2px var(--action-button-border-hover) !important; }
@@ -414,52 +375,72 @@ button, input, textarea, select { font-family: inherit; }
 button:active:not(:disabled),
 button.n-button--pressed:not(.n-button--disabled) { transform: none !important; }
 
-/* 删除按钮：32px高、13/20文字与10px内距，与同组弧边操作共用几何；红字透明底、18px角。 */
-.n-button.delete-button {
-  --n-color: transparent !important;
-  --n-color-hover: rgba(46, 51, 56, .09) !important;
-  --n-color-focus: rgba(46, 51, 56, .09) !important;
-  --n-color-pressed: rgba(46, 51, 56, .13) !important;
-  --n-color-disabled: transparent !important;
-  --n-text-color: var(--danger) !important;
-  --n-text-color-hover: var(--danger) !important;
-  --n-text-color-focus: var(--danger) !important;
-  --n-text-color-pressed: var(--danger) !important;
-  --n-text-color-disabled: var(--danger) !important;
-  --n-border: none !important;
-  --n-border-hover: none !important;
-  --n-border-focus: none !important;
-  --n-border-pressed: none !important;
-  --n-border-disabled: none !important;
-  height: var(--button-height);
-  min-height: var(--button-height);
-  padding: 0 var(--button-padding-inline) !important;
-  font-size: var(--button-font-size);
-  font-weight: 500;
-  line-height: var(--button-line-height);
-  background: transparent;
-  border: 0 !important;
-  box-shadow: none;
-}
-.n-button.delete-button:not(.n-button--disabled):hover,
-.n-button.delete-button:not(.n-button--disabled):focus-visible { background: rgba(46, 51, 56, .09); }
-.n-button.delete-button:not(.n-button--disabled):focus-visible { box-shadow: var(--focus-ring); }
-.n-button.delete-button:not(.n-button--disabled):active,
-.n-button.delete-button.n-button--pressed:not(.n-button--disabled) { background: rgba(46, 51, 56, .13); }
 /* 普通按钮 / 弧边按钮：触摸设备同组统一44px命中高度。 */
 @media (pointer: coarse) {
   .n-button { --button-height: 44px; min-width: 44px; }
 }
 
 
-/* 纯文本按钮：次要操作只在悬浮或按下时显示灰色弧边底。 */
-.n-button.n-button--default-type.n-button--secondary:not(.delete-button) {
-  --n-color: transparent !important;
-  --n-color-hover: var(--card-hover) !important;
-  --n-color-pressed: var(--card-hover) !important;
-  --n-color-focus: transparent !important;
-  --n-text-color: var(--control-ink) !important;
-  --n-text-color-hover: var(--text-2) !important;
+/* 纯文本按钮 / 删除按钮：默认操作、旧版次要按钮与取消动作共享透明底和正文字重。 */
+button:is(.text-button, .delete-button),
+button.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger):is(.action-button--normal, .default-arc-button, .n-button--secondary, .n-button--quaternary, .n-button--text, :has(> .n-button__border), .n-dialog__action > .n-button--default-type)) {
+  --button-font-weight: var(--text-button-font-weight, 400);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: var(--button-height);
+  padding: 0 var(--button-padding-inline);
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-button-color, var(--text-button-fg, #000)) !important;
+  font-size: var(--button-font-size);
+  line-height: var(--button-line-height);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--button-hover-duration) var(--button-hover-easing) !important;
+}
+
+button.n-button:where(.text-button, .delete-button, :not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger):is(.action-button--normal, .default-arc-button, .n-button--secondary, .n-button--quaternary, .n-button--text, :has(> .n-button__border), .n-dialog__action > .n-button--default-type)) > :is(.n-button__border, .n-button__state-border) {
+  display: none !important;
+}
+
+/* 纯文本按钮：显式危险语义仍以红色前景表达，不恢复红色边框或底面。 */
+button:is(.text-button--danger, .delete-button),
+button.n-button--error-type:where(:not(.delete-button):has(> .n-button__border)) {
+  --text-button-fg: var(--danger);
+  --text-button-hover-fg: color-mix(in srgb, var(--danger) 75%, var(--text-2));
+}
+
+button:is(.text-button, .delete-button):not(:disabled, .n-button--disabled):is(:active, .n-button--pressed),
+button.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger):is(.action-button--normal, .default-arc-button, .n-button--secondary, .n-button--quaternary, .n-button--text, :has(> .n-button__border), .n-dialog__action > .n-button--default-type)):not(:disabled, .n-button--disabled):is(:active, .n-button--pressed) {
+  --text-button-color: var(--text-button-hover-fg, var(--text-2));
+}
+@media (hover: hover) {
+  button:is(.text-button, .delete-button):not(:disabled, .n-button--disabled):hover,
+  button.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger):is(.action-button--normal, .default-arc-button, .n-button--secondary, .n-button--quaternary, .n-button--text, :has(> .n-button__border), .n-dialog__action > .n-button--default-type)):not(:disabled, .n-button--disabled):hover {
+    --text-button-color: var(--text-button-hover-fg, var(--text-2));
+  }
+}
+button:is(.text-button, .delete-button):not(:disabled, .n-button--disabled):focus-visible,
+button.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger):is(.action-button--normal, .default-arc-button, .n-button--secondary, .n-button--quaternary, .n-button--text, :has(> .n-button__border), .n-dialog__action > .n-button--default-type)):not(:disabled, .n-button--disabled):focus-visible {
+  outline: 2px solid var(--text-button-focus, var(--accent));
+  outline-offset: 2px;
+}
+button:is(.text-button, .delete-button):is(:disabled, .n-button--disabled),
+button.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger):is(.action-button--normal, .default-arc-button, .n-button--secondary, .n-button--quaternary, .n-button--text, :has(> .n-button__border), .n-dialog__action > .n-button--default-type)):is(:disabled, .n-button--disabled) {
+  --text-button-color: var(--text-button-hover-fg, var(--text-2));
+  opacity: .45;
+  cursor: not-allowed;
+}
+@media (pointer: coarse) {
+  button:is(.text-button, .delete-button) { --button-height: 44px; min-width: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:is(.text-button, .delete-button),
+  button.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger):is(.action-button--normal, .default-arc-button, .n-button--secondary, .n-button--quaternary, .n-button--text, :has(> .n-button__border), .n-dialog__action > .n-button--default-type)) { transition: none !important; }
 }
 
 /* 切换开关：启用轨道使用黑色；轨道与滑块按参考比例缩放，滑块使用回弹曲线。 */
@@ -613,7 +594,7 @@ button.n-button--pressed:not(.n-button--disabled) { transform: none !important; 
   z-index: 1;
   --copy-focus-color: var(--control-ink);
   --n-color: transparent !important;
-  --n-color-hover: var(--card-hover) !important;
+  --n-color-hover: transparent !important;
   --n-color-focus: var(--n-color-hover) !important;
   --n-color-pressed: var(--n-color-hover) !important;
   --n-text-color: var(--text-3) !important;
@@ -652,13 +633,14 @@ button.n-button--pressed:not(.n-button--disabled) { transform: none !important; 
 }
 /* 复制栏：内部边线仅过渡颜色，优先级覆盖普通按钮的扩圈或位移状态。 */
 .n-input-group.copy-field > .n-button > :is(.n-button__border, .n-button__state-border) { box-shadow: none !important; transition: border-color var(--button-hover-duration) var(--button-hover-easing) !important; }
-/* 复制栏：普通复制独立为灰底纯文本，只有黑底主操作与输入框共用接缝。 */
+/* 复制栏：普通复制独立为纯文本，只有黑底主操作与输入框共用接缝。 */
 .n-input-group.copy-field:has(> .n-button--default-type) { gap: 8px; }
 .n-input-group.copy-field:has(> .n-button--default-type) > .n-input {
   border-radius: var(--r-control) !important;
   --n-border-radius: var(--r-control) !important;
 }
 .n-input-group.copy-field > .n-button.n-button--default-type {
+  --button-font-weight: var(--text-button-font-weight);
   margin: 0 !important;
   --n-border: none !important;
   --n-text-color: var(--control-ink) !important;
@@ -703,6 +685,7 @@ button.n-button--pressed:not(.n-button--disabled) { transform: none !important; 
 }
 /* 顶栏纯文本按钮：沿用命中几何，独立底色与边框不覆盖顶栏磨砂。 */
 .n-button.topbar-language-reference-trigger {
+  --button-font-weight: var(--text-button-font-weight);
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -715,7 +698,7 @@ button.n-button--pressed:not(.n-button--disabled) { transform: none !important; 
   background: transparent !important;
   color: #000 !important;
   font-size: 13px !important;
-  font-weight: 500 !important;
+  font-weight: 400 !important;
   line-height: 20px !important;
   letter-spacing: 0 !important;
   box-shadow: none !important;
@@ -785,6 +768,7 @@ button.n-button--pressed:not(.n-button--disabled) { transform: none !important; 
 }
 .topbar-split-label,
 .topbar-split-toggle {
+  --button-font-weight: var(--text-button-font-weight);
   display: grid;
   place-items: center;
   box-sizing: border-box;
@@ -793,7 +777,7 @@ button.n-button--pressed:not(.n-button--disabled) { transform: none !important; 
   border: 0;
   background: transparent;
   color: inherit;
-  font: 500 13px/20px var(--ff-body);
+  font: 400 13px/20px var(--ff-body);
   letter-spacing: 0;
   cursor: pointer;
   transition: color var(--button-hover-duration) var(--button-hover-easing);
@@ -846,7 +830,7 @@ button.n-button--pressed:not(.n-button--disabled) { transform: none !important; 
   white-space: nowrap;
   font-family: var(--ff-body) !important;
   font-size: 13px !important;
-  font-weight: 500 !important;
+  font-weight: 400 !important;
   line-height: 20px !important;
   letter-spacing: 0 !important;
 }
@@ -1783,20 +1767,21 @@ button.resource-metric { color:inherit; text-align:left; font:inherit; cursor:po
 
 /* 纯文本按钮：设置候选、模板变量、入站复用和文档工具栏的原生操作。 */
 .text-action {
+  --button-font-weight: var(--text-button-font-weight);
   min-height: var(--button-height);
   padding-inline: var(--button-padding-inline);
   border: 0; border-radius: var(--r-control);
   background: transparent; color: var(--control-ink); cursor: pointer;
-  font: 500 var(--button-font-size)/var(--button-line-height) var(--ff-body);
+  font: 400 var(--button-font-size)/var(--button-line-height) var(--ff-body);
 }
 @media (hover: hover) {
-  .text-action:not(:disabled):hover { color: var(--text-2); background: var(--card-hover); }
+  .text-action:not(:disabled):hover { color: var(--text-2); }
 }
-.text-action:not(:disabled):active { color: var(--text-2); background: var(--card-hover); }
+.text-action:not(:disabled):active { color: var(--text-2); }
 .text-action:disabled { opacity: .5; cursor: not-allowed; }
-@media (pointer: coarse) { .text-action { --button-height: 44px; } }
+@media (pointer: coarse) { .text-action { --button-height: 44px; min-width: 44px; } }
 @media (prefers-reduced-motion: no-preference) {
-  .text-action { transition: color .3s ease, background-color .3s ease; }
+  .text-action { transition: color .3s ease; }
 }
 /* 展示信息模块 / 纯文本按钮：排序保留整列表头的命中区，支持键盘和读屏。 */
 th.sortable { position: relative; }
@@ -1814,4 +1799,17 @@ th.sortable { position: relative; }
 }
 @media (prefers-reduced-motion: reduce) {
   .n-radio-group.route-switch::before, .n-radio-group.route-switch .n-radio-button { transition: none !important; }
+}
+
+/* 纯文本按钮 / 删除按钮：卡片连续文字操作共用 4px 内距与 4px 间隔。 */
+.list-card .lc-foot:has(> .n-button + .n-button),
+.uc-foot:has(> .n-button + .n-button),
+.provider-actions:has(> .n-button + .n-button) {
+  gap: 4px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+:is(.lc-foot, .uc-foot, .provider-actions):has(> .n-button + .n-button)
+  > .n-button:not(.n-button--primary-type) {
+  --button-padding-inline: 4px;
 }

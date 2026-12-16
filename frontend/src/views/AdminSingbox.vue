@@ -40,7 +40,7 @@
           <!-- 填写框 -->
           <n-input v-model:value="tlsSearch" placeholder="搜索名称/SNI" size="small" clearable style="width:200px;max-width:50%;" />
           <span class="spacer" />
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button size="small" @click="toggleAllMachines">{{ allExpanded ? '全部折叠' : '全部展开' }}</n-button>
           <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
           <n-button size="small" type="primary" class="highlight-arc-button" @click="openTls()">添加 TLS</n-button>
@@ -77,11 +77,11 @@
                     <span class="kv">入站数 <b>{{ tlsUseCount(r.id) }}</b></span>
                   </div>
                   <div class="lc-foot">
-                    <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                    <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                     <n-button size="tiny" class="default-arc-button" @click="openTls(r)">编辑</n-button>
-                    <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                    <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                     <n-button size="tiny" @click="cloneTls(r)">克隆</n-button>
-                    <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
+                    <!-- 删除按钮：统一红字透明底，悬浮仅变字色；保留原删除处理与确认流程。 -->
                     <n-button size="tiny" quaternary class="delete-button" type="error" @click="deleteTls(r.id)">删除</n-button>
                     <span class="lc-order">
                       <n-button size="tiny" quaternary :disabled="idx === 0 || reordering" data-qz-hint="上移" aria-label="上移" @click="moveTls(g, idx, -1)">↑</n-button>
@@ -91,7 +91,7 @@
                 </div>
               </div>
               <n-empty v-else :description="tlsSearch ? '无匹配 TLS' : '该机器暂无 TLS'" size="small" style="padding:18px 0;">
-                <template v-if="!tlsSearch" #extra><!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 --><n-button size="tiny" @click="openTlsFor(g.machine.id)">添加 TLS</n-button></template>
+                <template v-if="!tlsSearch" #extra><!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 --><n-button size="tiny" @click="openTlsFor(g.machine.id)">添加 TLS</n-button></template>
               </n-empty>
             </n-collapse-item>
           </n-collapse>
@@ -105,13 +105,13 @@
           <!-- 下拉选择菜单：一键模板弹层复用顶栏菜单外框、配色与动效，触发器不改。 -->
           <MenuSelect v-model:value="presetType" :options="presetOpts" placeholder="一键模板" size="small" style="width:180px;" @pick="applyPreset" />
           <span class="spacer" />
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button v-if="checkedIds.size" size="small" @click="batchToggle(true)">批量启用</n-button>
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button v-if="checkedIds.size" size="small" @click="batchToggle(false)">批量停用</n-button>
-          <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
+          <!-- 删除按钮：统一红字透明底，悬浮仅变字色；保留原删除处理与确认流程。 -->
           <n-button size="tiny" quaternary class="delete-button" v-if="checkedIds.size" type="error" @click="batchDelete">批量删除</n-button>
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button size="small" @click="toggleAllMachines">{{ allExpanded ? '全部折叠' : '全部展开' }}</n-button>
           <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
           <n-button size="small" type="primary" class="highlight-arc-button" @click="openInbound()">添加入站</n-button>
@@ -131,7 +131,7 @@
               <template #header-extra>
                 <div class="machine-extra" @click.stop>
                   <n-tag size="tiny" :type="g.enabledCount ? 'success' : 'default'" :bordered="false">启用 {{ g.enabledCount }} / {{ g.total }}</n-tag>
-                  <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                  <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                   <n-button size="tiny" @click="previewMachine(g.machine.id)">预览</n-button>
                   <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
                   <n-button size="tiny" type="primary" class="highlight-arc-button" @click="openInboundFor(g.machine.id)">＋ 入站</n-button>
@@ -152,13 +152,13 @@
                     <span v-if="r.egress_id" class="kv">出口 <b :data-qz-hint="egressName(r.egress_id)">{{ egressName(r.egress_id) }}</b></span>
                   </div>
                   <div class="lc-foot">
-                    <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                    <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                     <n-button size="tiny" class="default-arc-button" @click="openInbound(r)">编辑</n-button>
-                    <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                    <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                     <n-button size="tiny" @click="cloneInbound(r)">克隆</n-button>
-                    <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                    <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                     <n-button size="tiny" :loading="portChecking === r.id" @click="checkPort(r)">测端口</n-button>
-                    <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
+                    <!-- 删除按钮：统一红字透明底，悬浮仅变字色；保留原删除处理与确认流程。 -->
                     <n-button size="tiny" quaternary class="delete-button" type="error" @click="deleteInbound(r.id)">删除</n-button>
                     <span class="lc-order">
                       <n-button size="tiny" quaternary :disabled="idx === 0 || reordering" data-qz-hint="上移" aria-label="上移" @click="moveInbound(g, idx, -1)">↑</n-button>
@@ -171,7 +171,7 @@
                 </div>
               </div>
               <n-empty v-else :description="inbSearch ? '无匹配入站' : '该机器暂无入站'" size="small" style="padding:18px 0;">
-                <template v-if="!inbSearch" #extra><!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 --><n-button size="tiny" @click="openInboundFor(g.machine.id)">添加入站</n-button></template>
+                <template v-if="!inbSearch" #extra><!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 --><n-button size="tiny" @click="openInboundFor(g.machine.id)">添加入站</n-button></template>
               </n-empty>
             </n-collapse-item>
           </n-collapse>
@@ -182,7 +182,7 @@
       <n-tab-pane name="egress" tab="代理出口">
         <div class="page-toolbar">
           <span class="spacer" />
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button size="small" @click="openEgressImport()">粘贴导入</n-button>
           <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
           <n-button size="small" type="primary" class="highlight-arc-button" @click="openEgress()">添加出口</n-button>
@@ -228,15 +228,15 @@
                 <template v-else>❌ 不通（经 {{ r._test.via_server }}）：{{ dispText(r._test.output) }}</template>
               </div>
               <div class="lc-foot">
-                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                 <n-button size="tiny" :loading="r._testing" @click="testEgress(r)">测试连通</n-button>
-                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                 <n-button size="tiny" :loading="r._probing" @click="probeEgress(r)">并发探测</n-button>
-                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                 <n-button size="tiny" :loading="r._cloning" @click="cloneEgress(r)">克隆</n-button>
-                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                 <n-button size="tiny" class="default-arc-button" @click="openEgress(r)">编辑</n-button>
-                <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
+                <!-- 删除按钮：统一红字透明底，悬浮仅变字色；保留原删除处理与确认流程。 -->
                 <n-button size="tiny" quaternary class="delete-button" type="error" @click="deleteEgress(r.id)">删除</n-button>
               </div>
             </div>
@@ -323,9 +323,9 @@
         <div class="page-toolbar">
           <MenuSelect v-model:value="previewSid" :options="serverOpts" filterable wide placeholder="本机" clearable style="width:200px;max-width:60%;" size="small" @update:value="onPreviewServerChange" />
           <span class="spacer" />
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button size="small" :loading="checkLoading" :disabled="!previewJson" @click="runCheck">正确性检查</n-button>
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button size="small" :disabled="!previewJson" @click="copyPreview">复制配置</n-button>
           <!-- 普通按钮 / 悬浮效果：标准刷新SVG悬浮转180度，移开按同速率回转。 -->
           <RefreshButton label="刷新配置预览" :loading="previewLoading" :disabled="!previewJson" @refresh="loadPreview" />
@@ -370,7 +370,7 @@
           <n-form-item label="SNI 伪装域名">
             <n-input-group>
               <n-input v-model:value="te.server_name" placeholder="www.microsoft.com" style="flex:1;" />
-              <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+              <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
               <n-button :loading="sniTesting" @click="testSni">测试延迟</n-button>
             </n-input-group>
           </n-form-item>
@@ -393,7 +393,7 @@
             <n-form-item label="握手目标">
               <n-input-group>
                 <n-input v-model:value="te.handshake_server" placeholder="留空=同 SNI" style="flex:1;" />
-                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                 <n-button :loading="hsTesting" @click="testHandshake">测握手</n-button>
               </n-input-group>
             </n-form-item>
@@ -415,10 +415,10 @@
               <div style="display:flex;flex-direction:column;gap:6px;width:100%;">
                 <div v-for="(_, i) in te.short_ids" :key="i" style="display:flex;gap:6px;">
                   <n-input v-model:value="te.short_ids[i]" placeholder="自动生成" style="flex:1;" />
-                  <!-- 删除按钮：红字透明底、悬浮浅灰；保留原确认、请求与禁用条件。 -->
+                  <!-- 删除按钮：红字透明底、悬浮仅变字色；保留原确认、请求与禁用条件。 -->
                   <n-button size="tiny" type="error" quaternary class="delete-button" aria-label="删除 Short ID" @click="te.short_ids.splice(i, 1)">✕</n-button>
                 </div>
-                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                 <n-button size="tiny" dashed @click="te.short_ids.push('')">+ 添加 Short ID</n-button>
               </div>
             </n-form-item>
@@ -433,7 +433,7 @@
             <template v-if="!te.cert_id">
             <n-form-item label=" ">
               <div style="display:flex;flex-direction:column;gap:4px;width:100%;">
-                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                 <n-button :loading="genCertLoading" @click="genSelfSigned">一键生成自签证书（按 SNI）</n-button>
                 <span style="font-size:11px;color:var(--text-3);">自签证书适用于 TUIC / Hysteria2 等允许 insecure 或证书指纹的客户端。需可信证书建议到「证书管理」页申请后在上方引用。</span>
               </div>
@@ -484,7 +484,7 @@
             <div style="width:100%;">
               <n-input-group>
                 <n-input v-model:value="egParseText" placeholder="socks5://user:pass@1.2.3.4:1080 或 1.2.3.4:1080:user:pass" @keyup.enter="parseIntoForm" />
-                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                 <n-button :loading="egParsing" @click="parseIntoForm">解析填充</n-button>
               </n-input-group>
               <div class="form-tip">把供应商给的那串直接贴进来，自动拆到下面各字段。支持 <code>socks5://</code>／<code>http(s)://</code>／<code>user:pass@host:port</code>／<code>host:port:user:pass</code>／<code>host:port</code>。多条批量导入请用列表页的「粘贴导入」。</div>
@@ -584,7 +584,7 @@
           placeholder="一行一条，支持：&#10;socks5://user:pass@1.2.3.4:1080&#10;http://user:pass@1.2.3.4:8080&#10;1.2.3.4:1080:user:pass&#10;user:pass@1.2.3.4:1080&#10;1.2.3.4:1080&#10;以 # 开头的行会被忽略"
         />
         <div class="form-tip" style="margin:8px 0;">解析只在本地预览，确认无误再导入。没写协议的行会按端口猜类型，猜错的表现是连上后立刻被 RST——导入后请核对。</div>
-        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+        <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
         <n-button block :loading="egImportParsing" @click="parseEgressImport">解析</n-button>
 
         <template v-if="egImportErrors.length">
@@ -654,7 +654,7 @@
           <n-form-item v-if="ie.type !== 'shadowsocks'" label="TLS / Reality"><MenuSelect v-model:value="ie.tls_id" :options="tlsOpts" filterable wide placeholder="无" clearable /></n-form-item>
           <n-form-item v-if="ie.type === 'mixed' && !ie.tls_id" label=" ">
             <div style="width:100%;">
-              <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+              <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
               <n-button size="small" :loading="quickCertLoading" @click="quickBindCert">🔒 一键生成自签证书并绑定（→ HTTPS 代理）</n-button>
               <div class="form-tip">用该服务器地址自动签一张证书并绑定，公网使用更安全。客户端需勾选「跳过证书验证」；要浏览器/系统信任则改用 ACME 证书。</div>
             </div>

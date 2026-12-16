@@ -231,10 +231,10 @@
           </n-spin>
 
           <div v-if="userTotal > pageSize" class="pager">
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button size="tiny" :disabled="page === 0" @click="goPage(page - 1)">上一页</n-button>
             <span class="muted">{{ page + 1 }} / {{ Math.ceil(userTotal / pageSize) }}</span>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button size="tiny" :disabled="(page + 1) * pageSize >= userTotal" @click="goPage(page + 1)">下一页</n-button>
           </div>
         </n-card>

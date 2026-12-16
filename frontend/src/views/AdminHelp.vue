@@ -97,7 +97,7 @@
                 <template #icon><InterfaceIcon name="edit" /></template>
                 编辑
               </n-button>
-              <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
+              <!-- 删除按钮：统一红字透明底，悬浮仅变字色；保留原删除处理与确认流程。 -->
               <n-button size="tiny" quaternary class="delete-button"
                 type="error"
                 :loading="deletingId === d.id"
@@ -194,7 +194,7 @@
       <div class="editor-footer">
         <span>保存后将同步更新用户端帮助中心</span>
         <div>
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button @click="showForm = false">取消</n-button>
           <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
           <n-button type="primary" class="highlight-arc-button" :loading="saving" @click="handleSave">
@@ -483,7 +483,7 @@ onUnmounted(() => window.removeEventListener('resize', syncStatusIndicator))
 
 .md-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px; border: 1px solid var(--border); border-bottom: none; border-radius: 10px 10px 0 0; background: var(--bg-soft); }
 .format-actions, .editor-modes { display: flex; align-items: center; gap: 3px; }
-/* 纯文本按钮：工具栏使用灰底悬浮面，编辑模式选中时保留中性底。 */
+/* 纯文本按钮：工具栏悬浮仅变字色，编辑模式选中时保留中性底。 */
 .md-toolbar { flex-wrap: wrap; }
 .md-toolbar button { min-width: var(--button-height); padding-inline: 7px; }
 .editor-modes { padding-left: 7px; border-left: 1px solid var(--border); }

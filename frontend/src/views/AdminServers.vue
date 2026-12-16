@@ -39,7 +39,7 @@
           </div>
           <div class="nv-side">
             <span v-if="n.checked_at" class="nv-time">{{ fmtDateTime(n.checked_at) }}</span>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button size="tiny" :disabled="!n.upgradable || n.upgrading" :loading="n.upgrading"
                       @click="confirmUpgrade(n)">
               {{ n.upgrading ? '安装中' : (n.version ? '重装' : '安装') }}
@@ -81,14 +81,14 @@
           <div class="lc-foot">
             <!-- 高亮弧边按钮：流量分析是卡片主操作，悬浮/聚焦提亮，点击保持悬浮色且不改变位置。 -->
             <n-button size="tiny" type="primary" class="highlight-arc-button" @click="openTrafficAnalysis(s)">流量分析</n-button>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button size="tiny" @click="handleRebuild(s.id)">重建</n-button>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <!-- 标准默认弧边按钮：服务器编辑与同组操作共用18px弧边几何。 -->
             <n-button size="tiny" class="default-arc-button" @click="openForm(s)">编辑</n-button>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button size="tiny" :loading="clearing === s.id" @click="handleClearHostKey(s)">清除密钥指纹</n-button>
-            <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
+            <!-- 删除按钮：统一红字透明底，悬浮仅变字色；保留原删除处理与确认流程。 -->
             <n-button size="tiny" quaternary class="delete-button" type="error" @click="handleDelete(s.id)">删除</n-button>
           </div>
         </div>
@@ -145,7 +145,7 @@
       <n-space>
         <!-- 高亮弧边按钮：悬浮及点击后聚焦提亮，点击保持悬浮色且不改变位置；loading仅绑定真实请求。 -->
         <n-button type="primary" class="highlight-arc-button" :loading="saving" @click="handleSave">保存</n-button>
-        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+        <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
         <n-button @click="handleTest" :loading="testing">测试连接</n-button>
       </n-space>
     </n-modal>

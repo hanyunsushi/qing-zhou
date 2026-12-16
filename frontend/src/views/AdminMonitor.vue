@@ -70,7 +70,7 @@
         <span class="alert-cnt">{{ unreadAlerts.length }}</span>
       </template>
       <template #header-extra>
-        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+        <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
         <n-button size="tiny" @click="dismissAll">全部忽略</n-button>
       </template>
       <div v-for="a in shownAlerts" :key="a.id" class="alert-row">
@@ -85,7 +85,7 @@
             <template v-if="a.hits > 1"> · 触发 {{ a.hits }} 次</template>
           </div>
         </div>
-        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+        <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
         <n-button size="tiny" @click="dismissAlert(a.id)">忽略</n-button>
       </div>
       <div v-if="unreadAlerts.length > ALERT_PREVIEW" class="alert-more">
@@ -153,7 +153,7 @@
             >
               {{ s.probe_upgrading ? '安装中' : (!s.metrics ? '一键安装' : (s.probe_outdated ? '一键升级' : '重装探针')) }}
             </n-button>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button v-if="!s.local && !s.panel_metrics" size="tiny" @click="copyInstall(s)">复制命令</n-button>
           </n-space>
         </template>
@@ -278,7 +278,7 @@
                 <n-input-number v-model:value="assetUsedGB" :min="0" :precision="2" style="flex:1;">
                   <template #suffix>GB</template>
                 </n-input-number>
-                <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                 <n-button :loading="calibrating" @click="handleCalibrateTraffic">校准</n-button>
               </div>
             </n-form-item>

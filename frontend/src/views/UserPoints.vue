@@ -91,7 +91,7 @@
             <span>{{ txs.length ? '当前筛选组合未命中记录，可清除条件查看全部明细。' : '充值、赠送、购买与退款都会在这里保留余额快照。' }}</span>
             <!-- 标准默认弧边按钮：添加与清除筛选共用普通按钮合同，仅圆角为18px。 -->
             <n-button class="default-arc-button" v-if="txs.length" size="small" @click="resetFilters">清除筛选</n-button>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button v-else size="small" @click="router.push('/shop')">查看订阅套餐</n-button>
           </div>
         </template>

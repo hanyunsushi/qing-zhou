@@ -26,11 +26,11 @@
             </span>
           </div>
           <div class="lc-foot" style="flex-wrap:wrap;">
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button size="tiny" @click="openMembers(g)">成员</n-button>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button size="tiny" class="default-arc-button" @click="openForm(g)">编辑</n-button>
-            <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
+            <!-- 删除按钮：统一红字透明底，悬浮仅变字色；保留原删除处理与确认流程。 -->
             <n-button size="tiny" quaternary class="delete-button" type="error" @click="handleDelete(g)">删除</n-button>
           </div>
         </div>

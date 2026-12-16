@@ -60,7 +60,7 @@
           </template>
           <template v-else>{{ rollback?.reason || '本机没有保留上一个版本。' }}</template>
         </p>
-        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+        <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
         <n-button size="small" :disabled="!rollback?.available || updating" @click="confirmRollback">
           {{ rollback?.version ? '回滚到 ' + rollback.version : '回滚到上一个版本' }}
         </n-button>

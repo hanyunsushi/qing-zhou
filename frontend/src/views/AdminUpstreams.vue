@@ -66,9 +66,9 @@
           <div class="provider-actions">
             <!-- 高亮弧边按钮：供应商配置保存是当前卡片的主动作，悬浮时变亮。 -->
             <n-button type="primary" class="highlight-arc-button" :loading="saving.oci" @click="saveOCI">保存 OCI 配置</n-button>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button :disabled="!ociView.configured" :loading="refreshing.oci" @click="refreshUsage('oci')">查询余额</n-button>
-            <!-- 删除按钮：红字透明底、悬浮浅灰；保留原确认、请求与禁用条件。 -->
+            <!-- 删除按钮：红字透明底、悬浮仅变字色；保留原确认、请求与禁用条件。 -->
             <n-button v-if="ociView.configured" size="tiny" quaternary class="delete-button" type="error" @click="removeProvider('oci')">清除</n-button>
           </div>
         </n-card>
@@ -117,9 +117,9 @@
           <div class="provider-actions">
             <!-- 高亮弧边按钮：供应商配置保存是当前卡片的主动作，悬浮时变亮。 -->
             <n-button type="primary" class="highlight-arc-button" :loading="saving.cloudflare" @click="saveCloudflare">保存 Cloudflare 配置</n-button>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button :disabled="!cfView.configured" :loading="refreshing.cloudflare" @click="refreshUsage('cloudflare')">查询余额</n-button>
-            <!-- 删除按钮：红字透明底、悬浮浅灰；保留原确认、请求与禁用条件。 -->
+            <!-- 删除按钮：红字透明底、悬浮仅变字色；保留原确认、请求与禁用条件。 -->
             <n-button v-if="cfView.configured" size="tiny" quaternary class="delete-button" type="error" @click="removeProvider('cloudflare')">清除</n-button>
           </div>
         </n-card>

@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="detail-head">
-      <!-- 纯文本按钮：返回入口使用灰底悬浮面；业务事件、加载和禁用条件保持原定义。 -->
+      <!-- 纯文本按钮：返回入口悬浮仅变字色；业务事件、加载和禁用条件保持原定义。 -->
       <n-button size="small" @click="back">返回</n-button>
       <h2 class="page-title">
         <span class="status-beacon" :class="server?.status || ''" />

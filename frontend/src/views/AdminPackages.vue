@@ -65,12 +65,12 @@
             <span v-for="(h, i) in p.highlights" :key="i" class="kv">✓ {{ h }}</span>
           </div>
           <div class="lc-foot" style="flex-wrap:wrap;">
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button size="tiny" class="default-arc-button" @click="openForm(p)">编辑</n-button>
-            <!-- 纯文本按钮：上下架属于列表操作，悬浮时显示灰底。 -->
+            <!-- 纯文本按钮：上下架属于列表操作，悬浮仅变字色。 -->
             <n-button v-if="p.enabled !== false" size="tiny" class="action-button action-button--normal" @click="handleRetire(p)">下架</n-button>
             <n-button v-else size="tiny" class="action-button action-button--normal" @click="handleEnable(p.id)">上架</n-button>
-            <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
+            <!-- 删除按钮：统一红字透明底，悬浮仅变字色；保留原删除处理与确认流程。 -->
             <n-button size="tiny" quaternary class="delete-button" type="error" @click="handleDelete(p)">删除</n-button>
             <span class="spacer" />
             <!-- 普通按钮：拖动把手32px命中；方向键前后移动，触摸从把手直接拖动。 -->
@@ -131,12 +131,12 @@
               <n-input-number v-model:value="o.traffic_gb" :min="0.01" :show-button="false" placeholder="100" />
               <n-input-number v-model:value="o.price" :min="0" :show-button="false" placeholder="100" />
               <n-input-number v-model:value="o.edge_requests" :min="0" :show-button="false" placeholder="每日次数，0 = 不限" />
-              <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
+              <!-- 删除按钮：统一红字透明底，悬浮仅变字色；保留原删除处理与确认流程。 -->
               <n-button type="error" size="tiny" quaternary class="delete-button" :disabled="form.options.length <= 1"
                         data-qz-hint="删除该档" aria-label="删除该档" @click="removeOption(i)">✕</n-button>
             </div>
             <div class="opt-actions">
-              <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+              <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
               <n-button size="tiny" dashed :disabled="form.options.length >= 8" @click="addOption()">+ 添加时长</n-button>
               <span class="opt-quick">快捷：</span>
               <n-button v-for="d in [7, 30, 90, 180, 365]" :key="d" size="tiny" quaternary

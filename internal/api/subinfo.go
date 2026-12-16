@@ -200,12 +200,14 @@ var subInfoPage = template.Must(template.New("subinfo").Parse(`<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>{{.SiteName}} · 订阅</title>
-<style>
+<style>/* 正文 / 强调按钮：独立页面复用站内字体与控件尺寸。 */
+@font-face{font-family:"IBM Plex Sans SC";src:url("/fonts/ibm-plex-sans-sc/IBMPlexSansSC-Regular.woff2") format("woff2");font-display:swap;font-weight:400}@font-face{font-family:"IBM Plex Sans SC";src:url("/fonts/ibm-plex-sans-sc/IBMPlexSansSC-Medium.woff2") format("woff2");font-display:swap;font-weight:500}
+
 :root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--fg:#1f2328;--dim:#6b7280;--line:#e5e7eb;--accent:#3b82f6;--warn:#b45309;--warnbg:#fef3c7}
 @media(prefers-color-scheme:dark){:root{--bg:#16181d;--card:#1f2228;--fg:#e6e8eb;--dim:#9aa1ab;--line:#31353d;--warn:#fbbf24;--warnbg:#3b2f12}}
 *{box-sizing:border-box}
 body{margin:0;padding:24px 16px;background:var(--bg);color:var(--fg);
- font-family:"Inter","Resource Han Rounded CN",-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px;line-height:20px;letter-spacing:0}
+ font-family:"Inter","IBM Plex Sans SC",-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:14px;line-height:20px;letter-spacing:0}
 .wrap{max-width:560px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
 h1{margin:0 0 4px}
@@ -222,12 +224,16 @@ h1,h2{font-family:"Fraunces","Source Han Serif SC",Georgia,serif;font-size:20px;
 .urlbox{display:flex;gap:8px;margin-top:10px}
 input{flex:1;min-width:0;font-family:"Amazon Ember Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:20px;letter-spacing:0;padding:9px 10px;
  border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
-button{padding:9px 14px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-family:"Inter","Resource Han Rounded CN",-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:13px;line-height:20px;letter-spacing:0;cursor:pointer;white-space:nowrap}
-button:active{opacity:.8}
+button{min-height:32px;padding:0 10px;font-weight:500;border:0;border-radius:8px;background:#000;color:#fff;font-family:"Inter","IBM Plex Sans SC",-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;font-size:13px;line-height:20px;letter-spacing:0;cursor:pointer;white-space:nowrap}
+
 h2{margin:0 0 8px}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
 .links a{font-size:13px;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:5px 11px}
 .tip{color:var(--dim);font-size:12px;margin:10px 0 0}
+button:is(:hover,:active):enabled{background:#292929}
+button:focus-visible{outline:2px solid currentColor;box-shadow:0 0 0 4px #000}
+@media(pointer:coarse){button{min-height:44px;min-width:44px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background-color .3s ease}}
 </style></head><body><div class="wrap">
 
 <div class="card">
@@ -247,7 +253,7 @@ h2{margin:0 0 8px}
   <h2>订阅地址</h2>
   <div class="urlbox">
     <input id="u" readonly value="{{.SubURL}}">
-    <button onclick="copy()">复制</button>
+    <button data-testid="subscription-copy" onclick="copy()">复制</button>
   </div>
   <p class="tip">同一条链接会按客户端自动返回 Clash / sing-box / Surge 格式，其余客户端返回通用格式，无需手动选。</p>
 </div>

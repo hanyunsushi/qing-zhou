@@ -107,11 +107,11 @@
           <div class="uc-foot">
             <!-- 高亮弧边按钮：套餐操作与同组编辑、充值、订单共用32px几何，悬浮/聚焦提亮。 -->
             <n-button size="tiny" type="primary" class="highlight-arc-button" @click="openPlans(u)">套餐</n-button>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button size="tiny" class="default-arc-button" @click="openEdit(u)">编辑</n-button>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button size="tiny" @click="openRecharge(u)">充值</n-button>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button size="tiny" @click="openOrders(u)">订单</n-button>
             <span class="spacer" />
             <!-- 下拉选择菜单：用户更多操作弹层复用顶栏菜单合同，触发按钮保持原样。 -->

@@ -32,7 +32,7 @@
       <div v-if="createdPlain" style="margin-top:12px;padding:10px;background:var(--bg-soft);border-radius:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <span style="font-size:12px;font-weight:600;color:var(--warning);">请立即复制，关闭后无法再查看明文</span>
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button size="tiny" @click="copyPlain">复制</n-button>
         </div>
         <div style="font-family:var(--ff-mono);font-size:12px;word-break:break-all;">{{ createdPlain }}</div>

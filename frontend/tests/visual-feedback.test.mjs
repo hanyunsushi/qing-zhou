@@ -16,12 +16,12 @@ test('feedback messages use topbar glass while modal surfaces keep their base ma
   assert.match(css, /\.kf-feedback-panel \{[^}]*background: var\(--bg, #fff\) !important;/)
   assert.match(css, /\.kf-feedback-panel\.kf-feedback-message \{ background: var\(--topbar-surface\) !important; backdrop-filter: var\(--topbar-backdrop-filter\); -webkit-backdrop-filter: var\(--topbar-backdrop-filter\); \}/)
 })
-test('buttons use 300ms gray or blue highlights and reserve ring growth for emphasis', () => {
+test('buttons use 300ms ink or emphasis changes and reserve ring growth for emphasis', () => {
   const css = read('styles/global.css')
   assert.match(css, /--button-hover-duration: \.3s;/)
   assert.match(css, /--button-surface: #ffffff;/)
-  assert.match(css, /--text-button-surface: var\(--card-hover\)/)
-  assert.match(css, /color: var\(--text-button-color, var\(--text-button-fg, #000\)\) !important;[^}]*box-shadow: none !important;/)
+  assert.doesNotMatch(css, /--text-button-surface/)
+  assert.match(css, /background: transparent !important;[^}]*box-shadow: none !important;[^}]*color: var\(--text-button-color, var\(--text-button-fg, #000\)\) !important;/)
   assert.match(css, /--action-button-bg-hover: var\(--emphasis-blue-hover\)/)
   assert.match(css, /box-shadow:0 0 0 2px var\(--action-button-border-hover\)/)
   assert.doesNotMatch(css, /neutral-hover-fill|box-shadow: inset 0 0 32px/)

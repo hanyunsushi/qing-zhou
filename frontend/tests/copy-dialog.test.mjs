@@ -15,12 +15,12 @@ const declarations = selector => {
   return result
 }
 
-test('Dialog cancel uses the shared borderless hover surface and retains its action', () => {
-  const selector = '.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger, .copy-field > .n-button):is(.action-button--normal, :has(> .n-button__border), .n-dialog__action > .n-button--default-type))'
-  assert.equal(declarations(selector)['border-radius'], 'var(--r-control)')
-  assert.equal(declarations(selector).background, 'var(--text-button-surface, transparent)')
-  assert.equal(declarations(selector + ' > :is(.n-button__border, .n-button__state-border)').display, 'none')
-  assert.equal(declarations(selector + ':not(:disabled, .n-button--disabled):hover')['--text-button-surface'], 'var(--card-hover)')
+test('Dialog cancel changes only its ink and retains its action', () => {
+  const selector = 'button.n-button:where(:not(.n-button--primary-type, .delete-button, .topbar-language-reference-trigger):is(.action-button--normal, .default-arc-button, .n-button--secondary, .n-button--quaternary, .n-button--text, :has(> .n-button__border), .n-dialog__action > .n-button--default-type))'
+  assert.equal(declarations(selector)['--button-font-weight'], 'var(--text-button-font-weight, 400)')
+  assert.equal(declarations(selector).background, 'transparent')
+  assert.equal(declarations(selector)['box-shadow'], 'none')
+  assert.equal(declarations(selector + ':not(:disabled, .n-button--disabled):hover')['--text-button-color'], 'var(--text-button-hover-fg, var(--text-2))')
   assert.match(read('views/UserShop.vue'), /纯文本按钮 \/ 高亮弧边按钮：[\s\S]*negativeText: '取消'/)
 })
 

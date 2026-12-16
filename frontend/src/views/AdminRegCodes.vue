@@ -28,7 +28,7 @@
       <div v-if="generatedCodes.length" style="margin-top:12px;padding:10px;background:var(--bg-soft);border-radius:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <span style="font-size:12px;font-weight:600;">已生成 {{ generatedCodes.length }} 个</span>
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button size="tiny" @click="copyAll">复制全部</n-button>
         </div>
         <div style="font-family:var(--ff-mono);font-size:12px;word-break:break-all;color:var(--text-2);">{{ generatedCodes.join('\n') }}</div>
@@ -55,11 +55,11 @@
             <span v-for="(u, i) in r.uses" :key="i">{{ u.username || u.email || '#' + u.user_id }} · {{ fmtDateTime(u.used_at) }}</span>
           </div>
           <div class="lc-foot">
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button size="tiny" @click="copyCode(r.code)">复制</n-button>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button size="tiny" @click="toggleEnabled(r)">{{ r.enabled ? '禁用' : '启用' }}</n-button>
-            <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
+            <!-- 删除按钮：统一红字透明底，悬浮仅变字色；保留原删除处理与确认流程。 -->
             <n-button size="tiny" quaternary class="delete-button" type="error" @click="handleDelete(r.id)">删除</n-button>
           </div>
         </div>

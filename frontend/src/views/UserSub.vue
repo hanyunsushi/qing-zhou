@@ -11,7 +11,7 @@
           <template #icon><InterfaceIcon name="inventory" /></template>
           控制台
         </n-button>
-        <!-- 普通按钮：复用控制台“订阅管理”的尺寸与弧边灰底纯文本样式。 -->
+        <!-- 普通按钮：复用控制台“订阅管理”的尺寸与纯文本样式。 -->
         <n-button size="small" secondary class="action-button action-button--normal" @click="router.push('/orders')">订单记录</n-button>
         <!-- 强调按钮：复用控制台“去商城”的黑底与提亮悬浮状态。 -->
         <n-button size="small" type="primary" class="action-button action-button--emphasis action-button--emphasis-black" @click="router.push('/shop')">去商城</n-button>
@@ -190,7 +190,7 @@
           <n-tag v-else-if="acct.idle" type="warning" size="small" bordered>暂不通用</n-tag>
           <n-tag v-else type="info" size="small" bordered>所有节点通用</n-tag>
           <span style="flex:1;"></span>
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button size="tiny" @click="openEditProxy({ ...acct, account: true, custom: true })">编辑账号</n-button>
         </div>
         <div class="pxrow"><span class="pxk">用户名</span><div class="pxv"><n-input-group class="copy-field"><n-input :value="acct.username" readonly size="small" /><!-- 复制栏：两侧等高，复制按钮悬浮/按下仅变色，无位移。 --><n-button size="small" @click="copy(acct.username)">复制</n-button></n-input-group></div></div>
@@ -251,7 +251,7 @@
               <span class="px-name">套餐账号<template v-if="p.plan.name"> · {{ p.plan.name }}</template></span>
               <n-tag v-if="p.plan.expired" type="error" size="small" bordered>已过期</n-tag>
               <span style="flex:1;"></span>
-              <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+              <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
               <n-button size="tiny" @click="openEditProxy(p.plan)">编辑账号</n-button>
             </div>
             <div class="pxrow"><span class="pxk">用户名</span><div class="pxv"><n-input-group class="copy-field"><n-input :value="p.plan.username" readonly size="small" /><!-- 复制栏：两侧等高，复制按钮悬浮/按下仅变色，无位移。 --><n-button size="small" @click="copy(p.plan.username)">复制</n-button></n-input-group></div></div>
@@ -314,7 +314,7 @@
         <n-form-item label="密码">
           <n-input-group>
             <n-input v-model:value="editForm.password" type="password" show-password-on="click" placeholder="6-128 位" />
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button @click="genProxyPassword">生成32位</n-button>
           </n-input-group>
         </n-form-item>
@@ -342,11 +342,11 @@
           <!-- 下拉选择菜单：协议筛选弹层复用顶栏菜单合同，触发选择器保持原样。 -->
           <MenuSelect v-model:value="protoFilter" class="nodes-protocol" :options="protoOptions" placeholder="协议" size="small" clearable />
           <div class="nodes-actions">
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button size="small" @click="handlePing" :loading="pinging">测速</n-button>
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button size="small" @click="handleToggleAll(true)">全启用</n-button>
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button size="small" @click="handleToggleAll(false)">全禁用</n-button>
           </div>
         </div>

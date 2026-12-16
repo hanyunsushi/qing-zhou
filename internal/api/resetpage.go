@@ -58,18 +58,24 @@ func writeResetFormPage(w http.ResponseWriter, token string) {
 const resetPageHTML = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>重置密码 - Kreeproxy</title>
-<style>:root{--ff-heading:"Fraunces","Source Han Serif SC",Georgia,serif;--ff-body:"Inter","Resource Han Rounded CN",-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;--ff-mono:"Amazon Ember Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--font-size-body:14px;--line-height-body:20px}body{font-family:var(--ff-body);font-size:var(--font-size-body);line-height:var(--line-height-body);letter-spacing:0;background:#f5f6f8;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}
+<style>/* 正文 / 强调按钮：独立页面复用站内字体与控件尺寸。 */
+@font-face{font-family:"IBM Plex Sans SC";src:url("/fonts/ibm-plex-sans-sc/IBMPlexSansSC-Regular.woff2") format("woff2");font-display:swap;font-weight:400}@font-face{font-family:"IBM Plex Sans SC";src:url("/fonts/ibm-plex-sans-sc/IBMPlexSansSC-Medium.woff2") format("woff2");font-display:swap;font-weight:500}
+:root{--ff-heading:"Fraunces","Source Han Serif SC",Georgia,serif;--ff-body:"Inter","IBM Plex Sans SC",-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;--ff-mono:"Amazon Ember Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--font-size-body:14px;--line-height-body:20px}body{font-family:var(--ff-body);font-size:var(--font-size-body);line-height:var(--line-height-body);letter-spacing:0;background:#f5f6f8;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}
 .card{background:#fff;padding:32px 28px;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.08);width:100%%;max-width:360px;box-sizing:border-box}
 h1{font-family:var(--ff-heading);font-size:20px;line-height:24px;font-weight:500;letter-spacing:0;margin:0 0 6px;color:#1f2937;text-align:center}
 .sub{color:#6b7280;font-size:13px;line-height:1.6;margin:0 0 6px;text-align:center}
 label{display:block;font-size:13px;color:#4b5563;margin:14px 0 6px}
-input{width:100%%;box-sizing:border-box;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;font-family:var(--ff-body);font-size:14px;line-height:20px;letter-spacing:0}
-input:focus{outline:none;border-color:#2563eb}
-button{width:100%%;margin-top:20px;padding:11px;background:#2563eb;color:#fff;border:0;border-radius:8px;font-family:var(--ff-body);font-size:15px;line-height:20px;letter-spacing:0;cursor:pointer}
+input{width:100%%;box-sizing:border-box;padding:10px 12px;border:1px solid #d1cfc5;border-radius:18px;font-family:var(--ff-body);font-size:14px;line-height:20px;letter-spacing:0}
+input:focus{outline:none;border-color:#000;box-shadow:inset 0 0 0 1px #000}
+button{width:100%%;margin-top:20px;padding:0 10px;height:32px;font-weight:500;background:#000;color:#fff;border:0;border-radius:8px;font-family:var(--ff-body);font-size:13px;line-height:20px;letter-spacing:0;cursor:pointer}
 button:disabled{background:#9ca3af;cursor:not-allowed}
 .msg{margin-top:14px;font-size:13px;line-height:1.6;text-align:center;min-height:19px}
 .err{color:#dc2626}.ok{color:#059669}
-a{color:#2563eb}</style></head>
+a{color:#000}button:is(:hover,:active):enabled{background:#292929}
+button:focus-visible{outline:2px solid currentColor;box-shadow:0 0 0 4px #000}
+@media(pointer:coarse){button{min-height:44px;min-width:44px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background-color .3s ease}}
+</style></head>
 <body><div class="card">
 <h1>重置密码</h1>
 <p class="sub">为你的 Kreeproxy 账号设置一个新密码。</p>
@@ -79,7 +85,7 @@ a{color:#2563eb}</style></head>
 <input type="password" id="p1" autocomplete="new-password" required minlength="6">
 <label for="p2">再输入一次</label>
 <input type="password" id="p2" autocomplete="new-password" required minlength="6">
-<button type="submit" id="btn">设置新密码</button>
+<button data-testid="reset-submit" type="submit" id="btn">设置新密码</button>
 </form>
 <p class="msg" id="m"></p>
 </div>

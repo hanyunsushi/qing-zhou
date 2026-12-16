@@ -34,7 +34,7 @@
           <n-space>
             <!-- 高亮弧边按钮：账户页主动作统一使用实心黑底及提亮悬浮态。 -->
             <n-button type="primary" class="highlight-arc-button" :loading="bindingEmail" @click="handleBindEmail">绑定邮箱</n-button>
-            <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+            <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
             <n-button v-if="auth.user?.email && !auth.user?.email_verified" :loading="resending" @click="handleResendVerify">发送验证邮件</n-button>
           </n-space>
         </n-form-item>
@@ -63,7 +63,7 @@
           <span class="hint" style="margin:0 0 0 12px;">流量不足提醒</span>
           <n-switch size="small" :value="tg.notify_traffic" @update:value="v => saveNotify({ notify_traffic: v })" />
         </n-space>
-        <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+        <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
         <n-button size="small" @click="handleUnbindTg">解除绑定</n-button>
       </template>
       <template v-else>

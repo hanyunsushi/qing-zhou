@@ -15,9 +15,9 @@
       <n-tab-pane name="nodes" tab="节点">
         <div class="page-toolbar">
           <span class="spacer" />
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button size="small" @click="openGroup()">添加分组</n-button>
-          <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+          <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
           <n-button size="small" @click="openNodeImport">批量导入</n-button>
           <!-- 标准默认弧边按钮：添加与清除筛选共用普通按钮合同，仅圆角为18px。 -->
           <n-button class="default-arc-button" size="small" @click="openNode()">添加节点</n-button>
@@ -31,11 +31,11 @@
                   <n-tag size="tiny" :type="gv.isUngrouped ? 'default' : 'info'" :bordered="false">{{ gv.nodes.length }} 节点</n-tag>
                   <!-- 标准默认弧边按钮：添加与清除筛选共用普通按钮合同，仅圆角为18px。 -->
                   <n-button class="default-arc-button" size="tiny" @click="openNodeInGroup(gv.group)">＋ 添加节点</n-button>
-                  <!-- 纯文本按钮：普通操作仅在悬浮和按下时显示灰色弧边底。 -->
+                  <!-- 纯文本按钮：普通操作悬浮和按下仅变字色。 -->
                   <n-button size="tiny" :disabled="!reuseCatalog.length" @click="openReuse(gv.group)">复用入口</n-button>
                   <!-- 标准默认弧边按钮：分组编辑与同组操作共用18px弧边和32px几何。 -->
                   <n-button v-if="gv.group" size="tiny" class="default-arc-button" @click="openGroup(gv.group)">编辑</n-button>
-                  <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
+                  <!-- 删除按钮：统一红字透明底，悬浮仅变字色；保留原删除处理与确认流程。 -->
                   <n-button size="tiny" quaternary class="delete-button" v-if="gv.group" type="error" @click="handleDeleteGroup(gv.group.id)">删除</n-button>
                 </div>
               </template>
@@ -86,7 +86,7 @@
                     <span class="node-actions">
                       <!-- 标准默认弧边按钮：节点编辑与删除、拖动共用操作轨道几何。 -->
                       <n-button size="tiny" class="default-arc-button" @click="openNode(r)">编辑</n-button>
-                      <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
+                      <!-- 删除按钮：统一红字透明底，悬浮仅变字色；保留原删除处理与确认流程。 -->
                       <n-button size="tiny" quaternary class="delete-button" type="error" @click="handleDeleteNode(r.id)">删除</n-button>
                     </span>
                   </div>
@@ -221,7 +221,7 @@
                 <n-button size="tiny" type="primary" class="highlight-arc-button" @click="handleFetchSource(r.id)">拉取</n-button>
                 <!-- 标准默认弧边按钮：订阅源编辑沿用同组中性弧边操作。 -->
                 <n-button size="tiny" class="default-arc-button" @click="openSource(r)">编辑</n-button>
-                <!-- 删除按钮：统一红字透明底，悬浮浅灰；保留原删除处理与确认流程。 -->
+                <!-- 删除按钮：统一红字透明底，悬浮仅变字色；保留原删除处理与确认流程。 -->
                 <n-button size="tiny" quaternary class="delete-button" type="error" @click="handleDeleteSource(r.id)">删除</n-button>
               </div>
             </div>
