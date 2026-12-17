@@ -166,7 +166,7 @@ test('all default Naive loading surfaces use the same compact 3x3 symbol', () =>
   assert.match(css, /\.n-base-loading > \.n-base-loading__transition-wrapper \{ display: none !important;/)
   assert.match(css, /--loader-size: 16px/)
   assert.match(css, /dot-matrix-calm 1\.4s/)
-  assert.match(app, /DotMatrixLoader v-if="pageLoading"/)
+  assert.match(app, /DotMatrixLoader v-if="pageLoading && !hostLoading"/)
   assert.doesNotMatch(router, /await startShift5Leave/)
   assert.match(read('../src/api/index.ts'), /trackPageRequest\(\(\) => withRequestDeadline/)
 })

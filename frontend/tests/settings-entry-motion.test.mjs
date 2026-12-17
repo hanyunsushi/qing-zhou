@@ -79,7 +79,7 @@ test('full-shell loading hides the router view in its first render while leaving
   assert.match(app, /class="qz-shift5-page-shell" :class="\{ 'qz-shift5-full-shell-pending': \(pageLoading && \(!pageLoadingTarget \|\| pageLoadingTarget === rootShell\)\) \|\| fullShellTransitionPending \}"/)
   assert.match(app, /import \{ fullShellTransitionPending, useShift5PageTransition \} from '@\/utils\/shift5'/)
   assert.match(app, /import \{ pageLoading, pageLoadingTarget, usePageLoadingPosition \} from '@\/utils\/page-loading'/)
-  assert.match(app, /<\/router-view>[\s\S]*?<PageScrollbar v-if="!embedded" \/>[\s\S]*?<DotMatrixLoader v-if="pageLoading"/)
+  assert.match(app, /<\/router-view>[\s\S]*?<PageScrollbar v-if="!embedded" \/>[\s\S]*?<DotMatrixLoader v-if="pageLoading && !hostLoading"/)
   assert.match(css, /\.qz-shift5-full-shell-pending > \* \{ visibility: hidden !important; \}/)
 })
 

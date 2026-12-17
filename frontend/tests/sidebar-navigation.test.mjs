@@ -3,7 +3,11 @@ import assert from 'node:assert/strict'
 import { ref } from 'vue'
 import { createServer } from 'vite'
 
-const server = await createServer({ server: { middlewareMode: true, hmr: false } })
+// Only SSR is used. Do not start a browser dependency scan that races server.close().
+const server = await createServer({
+  server: { middlewareMode: true, hmr: false },
+  optimizeDeps: { noDiscovery: true, include: [] },
+})
 const { createSidebarNavigation, describeNavigation } = await server.ssrLoadModule('/src/composables/useSidebarNavigation.ts')
 await server.close()
 

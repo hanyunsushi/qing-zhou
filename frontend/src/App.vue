@@ -16,7 +16,7 @@
     <TextHints />
     <PageScrollbar v-if="!embedded" />
     <!-- 加载反馈：小点阵居中于本次加载的可见区域，排除保持不变的顶栏和侧栏。 -->
-    <DotMatrixLoader v-if="pageLoading" class="page-loading-indicator" :style="loadingPosition" label="页面加载中" />
+    <DotMatrixLoader v-if="pageLoading && !hostLoading" class="page-loading-indicator" :style="loadingPosition" label="页面加载中" />
   </n-config-provider>
 </template>
 
@@ -26,7 +26,7 @@ import TextHints from './components/TextHints.vue'
 import { NConfigProvider, NMessageProvider, NDialogProvider, zhCN, dateZhCN } from 'naive-ui'
 import type { GlobalThemeOverrides } from 'naive-ui'
 import { useConfigStore } from '@/stores/config'
-import { inject, provide, ref } from 'vue'
+import { computed, inject, provide, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { fullShellTransitionPending, useShift5PageTransition } from '@/utils/shift5'
 import FeedbackProvider from '@/components/feedback/FeedbackProvider.vue'
@@ -35,6 +35,13 @@ import DotMatrixLoader from '@/components/DotMatrixLoader.vue'
 import { pageLoading, pageLoadingTarget, usePageLoadingPosition } from '@/utils/page-loading'
 import { qingzhouEmbeddedKey, qingzhouStyleTargetKey } from '@/runtime/runtime-keys'
 
+const props = defineProps<{ beginPageLoading?: () => () => void }>()
+// 加载反馈：整页由宿主接续，认证模式与设置分区仍按局部目标定位。
+const hostLoading = computed(() => !!props.beginPageLoading && pageLoading.value &&
+  !pageLoadingTarget.value?.matches('.auth-form-stack, .settings-main'))
+watch(hostLoading, (active, _, cleanup) => {
+  if (active && props.beginPageLoading) cleanup(props.beginPageLoading())
+}, { immediate: true })
 const route = useRoute()
 const embedded = inject(qingzhouEmbeddedKey, false)
 provide(shellViewportKey, useShellViewport(embedded))

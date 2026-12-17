@@ -18,6 +18,7 @@ import './page-layout.css'
 export interface QingZhouMicrofrontendContext {
   onVersionStatus?: (status: {state: 'checking'|'current'|'available'|'error';latest?: string}) => void
   onVersion?: (version: string) => void
+  beginPageLoading?: () => () => void
   onPageLayout?: (layout: 'page' | 'content') => void
   onSession?: (session: ConsoleSession) => void
   onNavigation?: (items: ConsoleNavigationItem[]) => void
@@ -47,7 +48,7 @@ export async function mount(container: HTMLElement, context: QingZhouMicrofronte
   const observer = new MutationObserver(scopeStyles)
   observer.observe(styleTarget, { childList: true, subtree: true, characterData: true })
   const router = createQingZhouRouter(true)
-  const app = createApp(App)
+  const app = createApp(App, { beginPageLoading: context.beginPageLoading })
   const pinia = createPinia()
   let disposed = false
   // 数字展示 / 提示信息：版本检查仍由原应用权限和后端负责，只读，不执行更新。

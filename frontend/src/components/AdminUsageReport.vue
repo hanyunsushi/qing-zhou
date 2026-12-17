@@ -88,7 +88,7 @@
             <template v-if="mode === 'lifetime'"> · 曲线仅覆盖已记录区间</template>
           </span>
         </template>
-        <div v-if="!hasSeries" class="empty">该区间没有流量记录</div>
+        <div v-if="!hasSeries" class="empty" :class="{ 'data-empty-illustration': !loading }">该区间没有流量记录</div>
         <div v-show="hasSeries" ref="trendEl" class="chart" style="height:300px;" />
       </n-card>
 
@@ -98,7 +98,7 @@
             <span class="sec-title">套餐分布</span>
             <span class="sec-note">按流量占比 · 点击扇区筛选</span>
           </template>
-          <div v-if="!byPackage.length" class="empty">暂无套餐用量</div>
+          <div v-if="!byPackage.length" class="empty" :class="{ 'data-empty-illustration': !loading }">暂无套餐用量</div>
           <div v-show="byPackage.length" ref="pkgEl" class="chart" style="height:280px;" />
         </n-card>
 
@@ -107,7 +107,7 @@
             <span class="sec-title">用户排行</span>
             <span class="sec-note">前 {{ Math.min(byUser.length, 10) }} 名 · 点击柱条筛选</span>
           </template>
-          <div v-if="!byUser.length" class="empty">暂无用户用量</div>
+          <div v-if="!byUser.length" class="empty" :class="{ 'data-empty-illustration': !loading }">暂无用户用量</div>
           <div v-show="byUser.length" ref="rankEl" class="chart" style="height:280px;" />
         </n-card>
       </div>
@@ -128,7 +128,7 @@
             导出 CSV
           </n-button>
         </template>
-        <div v-if="!tableRows.length" class="empty">没有可展示的统计</div>
+        <div v-if="!tableRows.length" class="empty" :class="{ 'data-empty-illustration': !loading }">没有可展示的统计</div>
         <div v-else class="tbl-wrap">
           <table class="tbl">
             <thead>

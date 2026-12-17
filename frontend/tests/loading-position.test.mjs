@@ -67,7 +67,8 @@ test('loading position follows sidebar resize, scroll and visual viewport and di
   listeners.get('document:scroll')(); flush()
   assert.equal(position.value.top, '440px')
   viewport.width = 394; viewport.height = 500; rect.left = 0; rect.right = 394
-  listeners.get('viewport:resize')(); flush()
+  listeners.get('viewport:resize')()
+  assert.equal(frames.size, 0, 'resize must not defer positioning to a later frame')
   assert.equal(position.value.left, '197px')
   assert.equal(position.value.top, '282px')
   model.finishPageLoad(token)

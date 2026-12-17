@@ -151,7 +151,7 @@
           </template>
           <n-spin :show="trendLoading">
             <TrafficTrendChart v-if="trendData.length" :data="trendData" />
-            <div v-else class="empty">暂无流量数据</div>
+            <div v-else class="empty" :class="{ 'data-empty-illustration': !trendLoading }">暂无流量数据</div>
           </n-spin>
           <div v-if="trendData.length" class="trend-foot">
             <span class="tf-item"><i class="dot up" />上行 <b>{{ fmtBytes(trendUp) }}</b></span>

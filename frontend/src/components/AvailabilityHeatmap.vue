@@ -1,8 +1,8 @@
 <template>
   <!-- 区分-状态牌 / 展示信息模块：每台服务器的时间桶折成矩阵；名称和时间使用DOM完整换行。 -->
   <div class="availability-heatmap">
-    <div v-if="!valid" class="availability-empty" role="status">暂无可用的监控数据</div>
-    <div v-else-if="!models.length" class="availability-empty">暂无探针服务器</div>
+    <div v-if="!valid" class="availability-empty data-empty-illustration" role="status">暂无可用的监控数据</div>
+    <div v-else-if="!models.length" class="availability-empty data-empty-illustration">暂无探针服务器</div>
     <article v-for="server in models" :key="server.key" class="availability-row">
       <header class="availability-label"><strong>{{ server.name }}</strong><span v-if="server.latest" class="availability-time">{{ server.latest.label }}</span><span v-if="server.latest" class="availability-current"><i :style="{background: server.latest.color}"/>{{ server.latest.detail }}</span></header>
       <SkylineHeatmap :model="server.model" :title="server.name + '可用性热力图'" :ready="ready" :legend="legend" @select="$emit('select', $event)"/>

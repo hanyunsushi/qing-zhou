@@ -105,7 +105,7 @@ export function usePageLoadingPosition(fallbackRegion: () => HTMLElement | null 
     const target = pageLoadingTarget.value
     if (!target || !target.isConnected) return fallbackRegion()
     if (target.classList.contains('settings-main')) return target
-    if (target.classList.contains('route-page-shell')) return target.closest<HTMLElement>('.layout-content') || target
+    if (target.classList.contains('route-page-shell')) return target.closest<HTMLElement>('.layout-content') || fallbackRegion()
     if (target.classList.contains('qz-shift5-page-shell')) return fallbackRegion()
     return target
   }
@@ -119,30 +119,35 @@ export function usePageLoadingPosition(fallbackRegion: () => HTMLElement | null 
     position.value = loadingRegionCenter(target?.getBoundingClientRect() ?? null, bounds, headerBottom)
   }
   function schedule() { if (!frame) frame = requestAnimationFrame(() => { frame = 0; measure() }) }
+  let observation = 0
   function stop() {
+    observation++
     observer?.disconnect(); observer = undefined
     cancelAnimationFrame(frame); frame = 0
-    window.removeEventListener('resize', schedule)
+    window.removeEventListener('resize', measure)
     document.removeEventListener('scroll', schedule, true)
-    window.visualViewport?.removeEventListener('resize', schedule)
+    window.visualViewport?.removeEventListener('resize', measure)
     window.visualViewport?.removeEventListener('scroll', schedule)
   }
   const unwatch = watch([pageLoading, pageLoadingTarget], () => {
     stop()
     if (!pageLoading.value) return
     measure()
-    // 加载反馈：首次手机布局在同一轮Vue更新后复核，侧栏尺寸变化在绘制前直接重算。
-    void nextTick(() => { if (pageLoading.value) measure() })
-    const target = region()
-    if (target) {
+    // 加载反馈：布局提交后绑定真实容器，过期任务和已卸载的组件不能重新安装观察器。
+    const revision = observation
+    void nextTick(() => {
+      if (revision !== observation || !pageLoading.value) return
+      measure()
+      const target = region()
+      if (!target) return
       observer = new ResizeObserver(measure)
       observer.observe(target)
       const header = target.closest('.app-main')?.querySelector<HTMLElement>(':scope > .layout-header')
       if (header) observer.observe(header)
-    }
-    window.addEventListener('resize', schedule, { passive: true })
+    })
+    window.addEventListener('resize', measure, { passive: true })
     document.addEventListener('scroll', schedule, { passive: true, capture: true })
-    window.visualViewport?.addEventListener('resize', schedule, { passive: true })
+    window.visualViewport?.addEventListener('resize', measure, { passive: true })
     window.visualViewport?.addEventListener('scroll', schedule, { passive: true })
   }, { immediate: true, flush: 'sync' })
   onScopeDispose(() => { unwatch(); stop() })

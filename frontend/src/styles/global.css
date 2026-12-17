@@ -1750,6 +1750,12 @@ button.resource-metric { color:inherit; text-align:left; font:inherit; cursor:po
 }
 
 /* 提示信息 / 展示信息模块：空态和结果页共用用户SVG，描述和操作保留原语义。 */
+.data-empty-illustration::before {
+  content: "";
+  display: block;
+  margin: 0 auto 9px;
+}
+.data-empty-illustration::before,
 .n-empty .n-empty__icon,
 .n-result .n-result-icon {
   width: min(160px, 100%) !important;
@@ -1812,4 +1818,10 @@ th.sortable { position: relative; }
 :is(.lc-foot, .uc-foot, .provider-actions):has(> .n-button + .n-button)
   > .n-button:not(.n-button--primary-type) {
   --button-padding-inline: 4px;
+}
+
+/* 下拉菜单：标签、说明与选中项使用正文字重，触发器沿用自身按钮规格。 */
+:is(.kf-floating-menu, .topbar-hover-menu-option, .n-dropdown-menu, .n-base-select-menu),
+:is(.kf-floating-menu, .topbar-hover-menu-option, .n-dropdown-menu, .n-base-select-menu) :not(svg, svg *) {
+  font-weight: var(--text-button-font-weight, 400) !important;
 }
