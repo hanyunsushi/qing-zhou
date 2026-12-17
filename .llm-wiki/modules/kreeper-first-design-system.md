@@ -1,7 +1,13 @@
 ---
 title: kreeper第一设计系统 — QingZhou 集成
-updated: 2026-12-13
+updated: 2026-12-17
 ---
+
+## 页面加载、占位图与菜单文字
+
+入口 `frontend/src/App.vue`。`App.vue` 通过微前端上下文登记整页等待。认证模式切换保留 `.auth-form-stack`，设置页分区保留 `.settings-main`。Naive 的 NSpin 与 BaseLoading 可以在同一节点，统一由 `.n-base-loading` 着色，按钮内继承文字色。空表、结果、流量趋势与可用性面板共用圆形 K。
+
+浅色页面点阵为黑色，按钮内继承文字色。下拉菜单和选择列表内的标签、分组、说明与选中项均为 400，嵌套文字同样适用。触发器按按钮类别使用 400 或 500。SVG 的轮廓和填充状态沿用原组件。
 
 ## 当前前端接入合同
 

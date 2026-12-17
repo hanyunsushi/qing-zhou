@@ -1,8 +1,14 @@
 ---
 title: QingZhou 文档同步状态
-updated: 2026-12-13
-head_commit: a100c38eb1cec7e65596a286ec5921aa9b649e8f
+updated: 2026-12-17
+head_commit: 91f2c5078ddf20a5fedfef937a472683145a3b28
 ---
+
+## 页面加载、占位图与菜单文字
+
+[设计系统接入](modules/kreeper-first-design-system.md)记录加载、空状态和下拉菜单实现。发布源码 `91f2c5078ddf20a5fedfef937a472683145a3b28`，Console 版本 `console-20261217-loading-a`。
+
+保留上游 v0.2.80。Go 测试和 ARM64 构建通过。独立站登录入口等待就绪后复测通过。切换后核对已有用户、节点、订单、数据库和隧道服务。
 
 # Doc Impact Map
 
