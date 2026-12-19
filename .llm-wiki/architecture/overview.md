@@ -1,6 +1,6 @@
 ---
 title: System Overview
-updated: 2026-11-12
+updated: 2026-12-19
 ---
 
 # System Overview
@@ -82,3 +82,7 @@ version metadata, plus isolated manual recovery instructions. The archive is
 not additionally encrypted by this deployment decision, so its private object
 storage, independent credential custody and periodic restoration drill are part
 of the operational contract.
+
+## 时间桶和 Edge 用量汇总
+
+`frontend/src/utils/heatmap-skyline.ts` 每批服务器按同一组时间桶生成标签和刻度，单元格和刻度对象仍由各图独立持有。独立站滚动条跟随根容器尺寸，失焦和取消也释放拖动监听。`internal/store/edge_usage.go` 按同一时刻计算本批用户的有效套餐，先去重，再按最多 900 个用户分批读取。没有套餐的用户返回零值。UTC 日期、无限额及排队套餐规则维持不变。

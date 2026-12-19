@@ -1,8 +1,12 @@
 ---
 title: QingZhou 文档同步状态
-updated: 2026-12-17
-head_commit: 91f2c5078ddf20a5fedfef937a472683145a3b28
+updated: 2026-12-19
+head_commit: 2aa275e6bda6c0cdb109633760b9f9cbe0113d41
 ---
+
+## 2026-12-19 优化与生产核验
+
+上游版本保持 v0.2.80，249 项前端测试和 Go 全包测试通过。宿主进程二进制、12 个资源及数据库完整性核验通过，未替换节点服务。首次并发访问出现超时，独立复测加载完成。 源码 `2aa275e6bd`。 Console 版本 `console-20261219-optimize-a`。 [实现说明](architecture/overview.md)
 
 ## 页面加载、占位图与菜单文字
 
