@@ -74,6 +74,8 @@ function onThumbPointerDown(event: PointerEvent) {
   document.body.classList.add('page-scrollbar-dragging')
   window.addEventListener('pointermove', onPointerMove)
   window.addEventListener('pointerup', onPointerUp, { once: true })
+  window.addEventListener('pointercancel', onPointerUp, { once: true })
+  window.addEventListener('blur', onPointerUp, { once: true })
 }
 
 function onPointerMove(event: PointerEvent) {
@@ -87,6 +89,9 @@ function onPointerUp() {
   dragging.value = false
   document.body.classList.remove('page-scrollbar-dragging')
   window.removeEventListener('pointermove', onPointerMove)
+  window.removeEventListener('pointerup', onPointerUp)
+  window.removeEventListener('pointercancel', onPointerUp)
+  window.removeEventListener('blur', onPointerUp)
 }
 
 onMounted(() => {
@@ -97,6 +102,9 @@ onMounted(() => {
   resizeObserver = new ResizeObserver(scheduleSync)
   resizeObserver.observe(document.documentElement)
   resizeObserver.observe(document.body)
+  // 页面滚动条：根容器随字体、图片和异步内容改变高度，固定视口本身不会触发尺寸通知。
+  const content = document.getElementById('app')
+  if (content) resizeObserver.observe(content)
   mutationObserver = new MutationObserver(scheduleSync)
   mutationObserver.observe(document.body, { childList: true, subtree: true })
 })
@@ -106,12 +114,11 @@ onBeforeUnmount(() => {
   document.body.removeEventListener('scroll', scheduleSync)
   window.removeEventListener('resize', scheduleSync)
   window.visualViewport?.removeEventListener('resize', scheduleSync)
-  window.removeEventListener('pointermove', onPointerMove)
+  onPointerUp()
   resizeObserver?.disconnect()
   mutationObserver?.disconnect()
   resizeObserver = null
   mutationObserver = null
-  document.body.classList.remove('page-scrollbar-dragging')
 })
 </script>
 

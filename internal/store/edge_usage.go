@@ -42,20 +42,25 @@ type edgeUsageBucket struct {
 	day   string
 }
 
+func (out *EdgeRequestTotals) addBucket(limit, used int64, day, today string) {
+	if day == today {
+		out.Used += used
+	}
+	if limit == 0 {
+		out.Unlimited = true
+	} else {
+		out.Total += limit
+	}
+	out.Remaining = 0
+	if !out.Unlimited && out.Total > out.Used {
+		out.Remaining = out.Total - out.Used
+	}
+}
+
 func edgeUsageTotals(buckets []edgeUsageBucket, today string) EdgeRequestTotals {
 	var out EdgeRequestTotals
 	for _, b := range buckets {
-		if b.day == today {
-			out.Used += b.used
-		}
-		if b.limit == 0 {
-			out.Unlimited = true
-		} else {
-			out.Total += b.limit
-		}
-	}
-	if !out.Unlimited && out.Total > out.Used {
-		out.Remaining = out.Total - out.Used
+		out.addBucket(b.limit, b.used, b.day, today)
 	}
 	return out
 }
@@ -63,18 +68,14 @@ func edgeUsageTotals(buckets []edgeUsageBucket, today string) EdgeRequestTotals 
 // EdgeRequestTotalsFromBuckets applies the persisted quota rules to an already
 // loaded bucket snapshot.
 func EdgeRequestTotalsFromBuckets(buckets []*Bucket, now int64) EdgeRequestTotals {
-	usageBuckets := make([]edgeUsageBucket, 0, len(buckets))
+	today := edgeUsageDayAt(now)
+	var out EdgeRequestTotals
 	for _, b := range buckets {
-		if b.Kind != "plan" || b.Status != "active" || !b.NotExpired(now) {
-			continue
+		if b.Kind == "plan" && b.Status == "active" && b.NotExpired(now) {
+			out.addBucket(b.EdgeRequestLimit, b.EdgeRequestsUsed, b.EdgeUsageDay, today)
 		}
-		usageBuckets = append(usageBuckets, edgeUsageBucket{
-			limit: b.EdgeRequestLimit,
-			used:  b.EdgeRequestsUsed,
-			day:   b.EdgeUsageDay,
-		})
 	}
-	return edgeUsageTotals(usageBuckets, edgeUsageDayAt(now))
+	return out
 }
 
 func edgeUsageDay(ts int64, now int64) string {
@@ -261,36 +262,51 @@ func (s *Store) ApplyEdgeUsageBatch(batch EdgeUsageBatch) ([]string, int, error)
 }
 
 func (s *Store) EdgeRequestTotals(userID int64) (EdgeRequestTotals, error) {
-	now := time.Now().Unix()
-	rows, err := s.db.Query(`SELECT edge_request_limit, edge_requests_used, edge_usage_day
-		FROM user_plans WHERE user_id=? AND kind='plan' AND status='active'
-		AND (expiry_at=0 OR expiry_at>?)`, userID, now)
-	if err != nil {
-		return EdgeRequestTotals{}, err
-	}
-	defer rows.Close()
-	buckets := make([]edgeUsageBucket, 0)
-	for rows.Next() {
-		var b edgeUsageBucket
-		if err := rows.Scan(&b.limit, &b.used, &b.day); err != nil {
-			return EdgeRequestTotals{}, err
-		}
-		buckets = append(buckets, b)
-	}
-	if err := rows.Err(); err != nil {
-		return EdgeRequestTotals{}, err
-	}
-	return edgeUsageTotals(buckets, edgeUsageDayAt(now)), nil
+	out, err := s.EdgeRequestTotalsForUsers([]int64{userID})
+	return out[userID], err
 }
 
 func (s *Store) EdgeRequestTotalsForUsers(userIDs []int64) (map[int64]EdgeRequestTotals, error) {
 	out := make(map[int64]EdgeRequestTotals, len(userIDs))
+	ids := make([]int64, 0, len(userIDs))
 	for _, id := range userIDs {
-		totals, err := s.EdgeRequestTotals(id)
-		if err != nil {
-			return nil, fmt.Errorf("edge request totals for user %d: %w", id, err)
+		if _, exists := out[id]; !exists {
+			ids = append(ids, id)
+			out[id] = EdgeRequestTotals{}
 		}
-		out[id] = totals
+	}
+	now := time.Now().Unix()
+	today := edgeUsageDayAt(now)
+	// Leave room for the cutoff parameter even on SQLite builds with a 999-variable limit.
+	for len(ids) > 0 {
+		n := min(len(ids), 900)
+		args := make([]any, n+1)
+		for i, id := range ids[:n] {
+			args[i] = id
+		}
+		args[n] = now
+		rows, err := s.db.Query(`SELECT user_id, edge_request_limit, edge_requests_used, edge_usage_day
+            FROM user_plans WHERE user_id IN (`+strings.Repeat("?,", n-1)+`?) AND kind='plan' AND status='active'
+            AND (expiry_at=0 OR expiry_at>?)`, args...)
+		if err != nil {
+			return nil, fmt.Errorf("edge request totals: %w", err)
+		}
+		for rows.Next() {
+			var id, limit, used int64
+			var day string
+			if err := rows.Scan(&id, &limit, &used, &day); err != nil {
+				rows.Close()
+				return nil, err
+			}
+			totals := out[id]
+			totals.addBucket(limit, used, day, today)
+			out[id] = totals
+		}
+		rows.Close()
+		if err := rows.Err(); err != nil {
+			return nil, err
+		}
+		ids = ids[n:]
 	}
 	return out, nil
 }

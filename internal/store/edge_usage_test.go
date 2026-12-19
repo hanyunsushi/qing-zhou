@@ -278,3 +278,34 @@ func TestDailyEdgeExhaustionDoesNotAdvanceQueuedPlan(t *testing.T) {
 		t.Fatalf("daily exhaustion changed queue: active=%d queued=%d, want 1/1", active, queued)
 	}
 }
+
+func TestEdgeRequestTotalsBatchMatchesIndividual(t *testing.T) {
+	st := newRefundStore(t)
+	uid := mkUser(t, st, "edge-batch")
+	id, err := st.CreatePackage(Package{Type: "plan", Name: "Batch", PricePoints: 1, TrafficBytes: 1, EdgeRequestLimit: 10, DurationDays: 30, Stock: -1, Enabled: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pkg, err := st.GetPackage(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	buy(t, st, uid, pkg)
+	want, err := st.EdgeRequestTotals(uid)
+	if err != nil || want.Total != 10 {
+		t.Fatalf("single: %+v %v", want, err)
+	}
+	ids := []int64{uid}
+	for i := int64(1); i <= 1050; i++ {
+		ids = append(ids, -i)
+	}
+	ids = append(ids, uid)
+	got, err := st.EdgeRequestTotalsForUsers(ids)
+	if err != nil || len(got) != 1051 || got[uid] != want || got[-1050] != (EdgeRequestTotals{}) {
+		t.Fatalf("batch size %d, totals %+v, err %v", len(got), got[uid], err)
+	}
+	empty, err := st.EdgeRequestTotalsForUsers(nil)
+	if err != nil || empty == nil || len(empty) > 0 {
+		t.Fatal("expected empty map")
+	}
+}

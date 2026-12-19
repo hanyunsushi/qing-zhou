@@ -40,10 +40,13 @@ export function normalizeHeatState(raw: unknown, stateCount = 4): HeatmapState {
   if (!Number.isInteger(raw) || ![0, 1, 2, 3].includes(raw as number)) return 3
   return stateCount < 4 && raw === 2 ? 3 : raw as HeatmapState
 }
-export function formatBucket(ts: number): string {
-  return new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).format(ts * 1000)
+function bucketFormatter() {
+  return new Intl.DateTimeFormat('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
 }
-function formatAxisBucket(ts: number, spanSeconds: number, detailed = false) {
+export function formatBucket(ts: number): string {
+  return bucketFormatter().format(ts * 1000)
+}
+function axisFormatter(spanSeconds: number, detailed = false) {
   const options: Intl.DateTimeFormatOptions = spanSeconds >= 86400
     ? detailed
       ? { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }
@@ -51,36 +54,40 @@ function formatAxisBucket(ts: number, spanSeconds: number, detailed = false) {
     : detailed
       ? { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }
       : { hour: '2-digit', minute: '2-digit', hour12: false }
-  return new Intl.DateTimeFormat('zh-CN', options).format(ts * 1000)
+  return new Intl.DateTimeFormat('zh-CN', options)
 }
 
 // 区分-状态牌：每台服务器独立折叠时间桶；高度只编码状态级别，不捏造负载百分比。
 export function availabilityModels(data: AvailabilityData) {
+  if (!data.servers.length) return []
+  // 同一批服务器使用相同的时间桶和坐标轴。保留各图独立的单元格和刻度对象。
+  const rows = Math.min(3, Math.max(1, data.buckets.length))
+  const columns = Math.ceil(data.buckets.length / rows)
+  const formatter = bucketFormatter()
+  const labels = data.buckets.map(ts => formatter.format(ts * 1000))
+  let min = Infinity, max = -Infinity
+  for (const ts of data.buckets) {
+    min = Math.min(min, ts)
+    max = Math.max(max, ts)
+  }
+  const span = data.buckets.length > 1 ? max - min : 0
+  const ticks = Array.from({ length: columns }, (_, column) => data.buckets[column * rows]! * 1000)
+  let axisLabels = ticks.map(axisFormatter(span).format)
+  if (new Set(axisLabels).size !== axisLabels.length) {
+    axisLabels = ticks.map(axisFormatter(span, true).format)
+  }
   return data.servers.map((server, serverIndex) => {
-    const rows = Math.min(3, Math.max(1, data.buckets.length))
     const cells = data.buckets.map((ts, index): SkylineCell => {
       const state = normalizeHeatState(data.matrix[serverIndex]?.[index], data.state_count ?? 3)
       const item = HEATMAP_STATES[state]
       return { key: String(ts), column: Math.floor(index / rows), row: index % rows,
-        label: formatBucket(ts), detail: item.label, value: state === 3 ? null : state,
+        label: labels[index]!, detail: item.label, value: state === 3 ? null : state,
         height: item.height, color: item.color, group: state }
     })
-    const columns = Math.ceil(cells.length / rows)
-    const axisSpan = data.buckets.length > 1
-      ? Math.max(...data.buckets) - Math.min(...data.buckets)
-      : 0
-    const xTicks = Array.from({ length: columns }, (_, column) => {
-      const cell = cells.find(item => item.column === column)
-      return cell ? { at: column + 0.5, timestamp: Number(cell.key) } : null
-    }).filter((tick): tick is { at: number; timestamp: number } => tick !== null)
-    let axisLabels = xTicks.map(tick => formatAxisBucket(tick.timestamp, axisSpan))
-    if (new Set(axisLabels).size !== axisLabels.length) {
-      axisLabels = xTicks.map(tick => formatAxisBucket(tick.timestamp, axisSpan, true))
-    }
     return { key: String(server.id ?? serverIndex), name: server.name,
       latest: cells[cells.length - 1], model: {
         cells, columns, rows,
-        axes: { x: { title: '时间', ticks: xTicks.map((tick, index) => ({ at: tick.at, label: axisLabels[index]! })) }, y: { title: '时间分组', ticks: Array.from({ length: rows }, (_, row) => ({ at: row + 0.5, label: String(row + 1) })) } },
+        axes: { x: { title: '时间', ticks: axisLabels.map((label, index) => ({ at: index + 0.5, label })) }, y: { title: '时间分组', ticks: Array.from({ length: rows }, (_, row) => ({ at: row + 0.5, label: String(row + 1) })) } },
       } }
   })
 }
@@ -98,8 +105,11 @@ export function contributionModel(data: { date: string; count: number }[], endDa
     const timestamp = Date.parse(day.date + 'T00:00:00Z')
     if (/^\d{4}-\d{2}-\d{2}$/.test(day.date) && Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === day.date && Number.isFinite(day.count) && day.count >= 0) counts.set(day.date, (counts.get(day.date) ?? 0) + day.count)
   }
-  const values = [...counts.entries()].filter(([date]) => date >= new Date(start).toISOString().slice(0, 10) && date <= endDate).map(([, count]) => count)
-  const max = Math.max(0, ...values)
+  const startDate = new Date(start).toISOString().slice(0, 10)
+  let max = 0
+  for (const [date, count] of counts) {
+    if (date >= startDate && date <= endDate) max = Math.max(max, count)
+  }
   const cells: SkylineCell[] = []
   for (let ts = start, i = 0; ts <= end; ts += DAY, i++) {
     const date = new Date(ts).toISOString().slice(0, 10)

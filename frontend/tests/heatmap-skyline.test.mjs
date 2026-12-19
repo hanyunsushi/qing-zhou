@@ -164,3 +164,15 @@ test('homepage omits requested explanatory copy without removing drag affordance
   assert.match(monitor,/upstream-drag-hint[\s\S]*?拖动调整余额顺序/)
   assert.match(monitor,/handleUpstreamDragStart/)
 })
+
+test('servers share time calculations but not mutable cells or ticks', () => {
+  const buckets = [1, 2, 3, 4, 5, 6, 7]
+  const rows = heatmap.availabilityModels({ servers: [{name: 'A'}, {name: 'B'}], buckets, matrix: [[], []] })
+  const [a, b] = rows.map(r => r.model)
+  assert.deepEqual(a.cells.map(c => c.label), buckets.map(heatmap.formatBucket))
+  assert.deepEqual(a.axes.x.ticks, b.axes.x.ticks)
+  assert.notEqual(a.axes.x.ticks[0], b.axes.x.ticks[0])
+  assert.notEqual(a.cells[0], b.cells[0])
+  assert.equal(a.axes.x.ticks.length, 3)
+  assert.deepEqual(heatmap.availabilityModels({ servers: [], buckets: [], matrix: [] }), [])
+})
